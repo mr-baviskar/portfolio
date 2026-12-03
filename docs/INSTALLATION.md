@@ -35,7 +35,7 @@ cp .env.example .env
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | **yes** | Postgres connection string |
-| `ADMIN_PASSWORD_HASH` | **yes (production)** | bcrypt hash of the owner password |
+| `ADMIN_PASSWORD_HASH` | optional | bcrypt hash of the owner password (alternative to storing it in the DB) |
 | `SESSION_SECRET` | **yes (production)** | signs the session cookie (≥ 32 random bytes) |
 | `ADMIN_PASSWORD` | dev only | plaintext fallback so you can log in during development |
 | `PUBLIC_SITE_URL` | optional | canonical URL used for SEO/OpenGraph |
@@ -57,6 +57,25 @@ npm run hash-password -- "your-strong-passphrase"
 
 In **development** you may skip the hash and set `ADMIN_PASSWORD=…` instead; the server warns
 and uses a constant-time plaintext comparison. This fallback is **disabled in production**.
+
+### Setting the admin password
+
+The password can live in the **database** instead of the environment (it takes priority):
+
+```bash
+npm run set-password -- "your-strong-passphrase"   # hashes + stores it in admin_credentials
+```
+
+Or run this SQL in your Postgres/Neon console, using a hash from `npm run hash-password`:
+
+```sql
+insert into admin_credentials (id, password_hash, updated_at)
+values (1, '$2b$12$…bcrypt hash…', now())
+on conflict (id) do update
+  set password_hash = excluded.password_hash, updated_at = now();
+```
+
+If neither a DB row nor `ADMIN_PASSWORD_HASH` exists, login returns 401.
 
 ---
 
@@ -124,6 +143,7 @@ npm run db:migrate     # apply migrations
 npm run db:seed        # migrate + seed missing defaults
 npm run db:setup       # alias of db:seed
 npm run hash-password -- "…"
+npm run set-password -- "…"   # set the admin password in the database
 npm run fetch:commits  # refresh GitHub commit snapshot (also runs on build)
 npm run lint           # tsc --noEmit
 ```
@@ -140,9 +160,9 @@ committed snapshot is kept and the build still succeeds.
 | Symptom | Fix |
 |---|---|
 | `DATABASE_URL is required` | `.env` missing or not loaded — run commands from the project root |
-| `Missing required production environment variables` | set `SESSION_SECRET` + `ADMIN_PASSWORD_HASH`, or run with `NODE_ENV=development` |
+| `Missing required production environment variables` | set `SESSION_SECRET`, or run with `NODE_ENV=development` |
 | `npm run dev` shows API `503` | Postgres is not reachable — check `DATABASE_URL` and that the server is running |
-| `/admin` login always 401 | `ADMIN_PASSWORD_HASH` doesn't match, or you edited `ADMIN_PASSWORD` without restarting |
+| `/admin` login always 401 | no password configured (DB row or `ADMIN_PASSWORD_HASH`), or it doesn't match — set it with `npm run set-password -- "…"` and restart |
 | Contact form returns `emailed:false` | expected when Resend isn't configured — the message is still stored in `messages` |
 | Changed content but the site looks stale | hard-refresh; the browser caches `/api/content` briefly |
 

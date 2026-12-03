@@ -55,6 +55,29 @@ export async function setContent<K extends ContentKey>(
   );
 }
 
+/**
+ * Admin credential stored in the database (bcrypt hash only). Returns null when
+ * no row exists or the table is unreachable, so callers fall back to env vars.
+ */
+export async function getAdminPasswordHash(): Promise<string | null> {
+  try {
+    const { rows } = await query<{ password_hash: string }>(
+      "select password_hash from admin_credentials where id = 1",
+    );
+    return rows[0]?.password_hash ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setAdminPasswordHash(hash: string): Promise<void> {
+  await query(
+    `insert into admin_credentials (id, password_hash, updated_at) values (1, $1, now())
+     on conflict (id) do update set password_hash = excluded.password_hash, updated_at = now()`,
+    [hash],
+  );
+}
+
 export async function isDbHealthy(): Promise<boolean> {
   try {
     await query("select 1");

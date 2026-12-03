@@ -23,9 +23,12 @@ owner can modify anything.** This is enforced on the server, not by hiding UI.
 ## 2. Authentication
 
 - The owner signs in at `/admin` with a **password**.
-- Only a **bcrypt hash** is stored, in the `ADMIN_PASSWORD_HASH` environment variable
-  (cost factor 12). The plaintext password is never stored, logged or shipped to the client.
-- Generate a hash with:
+- Only a **bcrypt hash** is ever stored (cost factor 12) — the plaintext password is never
+  stored, logged or shipped to the client. The hash is read from, in order:
+  1. the **`admin_credentials`** table (single row) — set with
+     `npm run set-password -- "your-strong-passphrase"`, or plain SQL (see DEPLOYMENT.md §1.5);
+  2. the **`ADMIN_PASSWORD_HASH`** environment variable (fallback when no DB row exists).
+- Generate a hash for either method with:
 
   ```bash
   npm run hash-password -- "your-strong-passphrase"
@@ -41,7 +44,7 @@ owner can modify anything.** This is enforced on the server, not by hiding UI.
 - **Login is rate-limited**: 8 attempts per IP per 15 minutes (HTTP 429 beyond that).
 
 There is intentionally no self-service registration and no password reset endpoint — the owner
-is a single identity. Rotate by changing `ADMIN_PASSWORD_HASH` in the environment.
+is a single identity. Rotate by updating the `admin_credentials` row (or `ADMIN_PASSWORD_HASH`).
 
 ---
 
@@ -138,8 +141,9 @@ Client IP is taken from `x-forwarded-for` (set by Vercel) with a fallback to the
 
 - Secrets live **only** in environment variables (`.env` locally, Vercel project settings in
   production). `.env` is gitignored; `.env.example` documents the required keys with no values.
-- Production **refuses to start** unless `SESSION_SECRET` and `ADMIN_PASSWORD_HASH` are set
-  (`server/env.ts` validation), preventing an insecure deploy.
+- Production **refuses to start** unless `SESSION_SECRET` is set (`server/env.ts` validation),
+  preventing an insecure deploy. The admin password may come from the database instead, so
+  `ADMIN_PASSWORD_HASH` is optional.
 - `SESSION_SECRET` should be at least 32 random bytes: `openssl rand -hex 32`.
 - The database connection uses TLS for non-local hosts; locally it connects in plaintext.
 - Contact email uses a server-side API key (`RESEND_API_KEY`) that is never exposed to the
@@ -147,8 +151,9 @@ Client IP is taken from `x-forwarded-for` (set by Vercel) with a fallback to the
 
 ### Rotation checklist
 
-1. `npm run hash-password -- "new-passphrase"` → set `ADMIN_PASSWORD_HASH` (invalidates all
-   existing sessions once cookies expire; users re-login).
+1. Change the admin password — `npm run set-password -- "new-passphrase"` (updates the
+   `admin_credentials` row), or set `ADMIN_PASSWORD_HASH`. Existing sessions stay valid until
+   their cookie expires.
 2. Rotate `SESSION_SECRET` → **all** sessions become invalid immediately.
 3. Rotate `RESEND_API_KEY` at the email provider if it may have leaked.
 4. Rotate the database password and update `DATABASE_URL`.

@@ -59,7 +59,7 @@ No source edits are needed to change the site.
 
 ```bash
 npm install
-cp .env.example .env          # then fill in DATABASE_URL + ADMIN_PASSWORD_HASH
+cp .env.example .env          # then fill in DATABASE_URL (admin password: see below)
 
 createdb yash_portfolio       # or point DATABASE_URL at Neon (see docs/DEPLOYMENT.md)
 npm run db:setup              # runs migrations + seeds default content
@@ -81,6 +81,7 @@ Full instructions: **[docs/INSTALLATION.md](docs/INSTALLATION.md)**.
 | `npm run db:seed` | Migrate + insert any missing content defaults (never overwrites edits) |
 | `npm run db:setup` | Alias of `db:seed` |
 | `npm run hash-password -- "…"` | Print an `ADMIN_PASSWORD_HASH` (bcrypt) |
+| `npm run set-password -- "…"` | Set/rotate the admin password in the database |
 | `npm run lint` | `tsc --noEmit` type-check |
 
 ---
@@ -139,10 +140,10 @@ contact, footer`). The SPA loads all of it once via `GET /api/content` and rende
 ```
 yash-portfolio/
 ├── api/[...path].ts            # Vercel serverless entry point (all of /api/*)
-├── migrations/001_init.sql     # schema: content, media, messages, rate_events
+├── migrations/00*.sql          # schema: content, media, messages, rate_events, admin_credentials
 ├── server/                     # Express router + db + auth + validation + mailer
 │   ├── app.ts  db.ts  auth.ts  env.ts  validators.ts
-│   ├── rateLimit.ts  mailer.ts  migrate.ts  seed.ts  index.ts
+│   ├── rateLimit.ts  mailer.ts  migrate.ts  seed.ts  setPassword.ts  index.ts
 ├── public/                     # favicon, manifest, sw.js, offline.html, icons, shots/
 ├── src/
 │   ├── admin/                  # owner-only dashboard (lazy-loaded route)

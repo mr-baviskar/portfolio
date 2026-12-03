@@ -31,13 +31,14 @@ const raw = parsed.data;
 const isProd = raw.NODE_ENV === "production";
 
 if (isProd) {
+  // SESSION_SECRET must be stable so cookies verify across instances.
+  // The admin password may come from the database (admin_credentials), so an
+  // env hash is optional — but one of the two must be configured.
   const missing: string[] = [];
   if (!raw.SESSION_SECRET) missing.push("SESSION_SECRET");
-  if (!raw.ADMIN_PASSWORD_HASH) missing.push("ADMIN_PASSWORD_HASH");
   if (missing.length) {
     throw new Error(
-      `Missing required production environment variables: ${missing.join(", ")}. ` +
-        `Generate a hash with \`npm run hash-password\`.`,
+      `Missing required production environment variables: ${missing.join(", ")}.`,
     );
   }
 }
@@ -53,7 +54,9 @@ if (!raw.SESSION_SECRET) {
 if (!raw.ADMIN_PASSWORD_HASH && !raw.ADMIN_PASSWORD) {
   // eslint-disable-next-line no-console
   console.warn(
-    "[env] No admin credentials configured. Set ADMIN_PASSWORD_HASH (see `npm run hash-password`).",
+    "[env] No ADMIN_PASSWORD_HASH in the environment — the admin password will " +
+      "be read from the database (admin_credentials). Set it with " +
+      "`npm run set-password -- \"...\"` or the SQL in migrations/002_*.sql.",
   );
 }
 

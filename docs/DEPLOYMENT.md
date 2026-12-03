@@ -42,14 +42,15 @@ Vercel → Project → **Settings → Environment Variables** (Production + Prev
 |---|---|
 | `DATABASE_URL` | Neon pooled connection string |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
-| `ADMIN_PASSWORD_HASH` | output of `npm run hash-password -- "…"` |
+| `ADMIN_PASSWORD_HASH` | *(optional)* output of `npm run hash-password -- "…"` — omit if you store the password in the database (see §1.5) |
 | `PUBLIC_SITE_URL` | `https://your-domain.com` |
 | `ALLOWED_ORIGIN` | `https://your-domain.com` (needed only if the API is called from a different origin) |
 | `CONTACT_EMAIL` | where contact messages are delivered (optional) |
 | `RESEND_API_KEY` | Resend API key (optional — see §3) |
 | `RESEND_FROM` | verified sender, e.g. `Yash Portfolio <no-reply@your-domain.com>` (optional) |
 
-Do **not** set `ADMIN_PASSWORD`; the plaintext fallback is development-only.
+Only `DATABASE_URL` and `SESSION_SECRET` are strictly required. Do **not** set
+`ADMIN_PASSWORD`; the plaintext fallback is development-only.
 
 ### 1.4 Run migrations against the hosted database
 
@@ -62,12 +63,37 @@ DATABASE_URL="postgresql://…neon.tech/…?sslmode=require" npm run db:setup
 This creates the tables and seeds the initial content. Re-running is safe — it never overwrites
 edited content.
 
-### 1.5 Deploy
+### 1.5 Set the admin password
+
+The admin password can live in **either** place — the database takes priority, so pick one:
+
+**Option A — in the database (recommended; rotate without redeploying).** After migrations:
+
+```bash
+DATABASE_URL="postgresql://…neon.tech/…?sslmode=require" npm run set-password -- "your-strong-password"
+```
+
+Or run this in the Neon **SQL editor**, pasting a bcrypt hash from
+`npm run hash-password -- "your-strong-password"`:
+
+```sql
+insert into admin_credentials (id, password_hash, updated_at)
+values (1, '$2b$12$…your bcrypt hash…', now())
+on conflict (id) do update
+  set password_hash = excluded.password_hash, updated_at = now();
+```
+
+**Option B — in the environment.** Set `ADMIN_PASSWORD_HASH` (see §1.3).
+
+With Option A you need only `DATABASE_URL` and `SESSION_SECRET` in Vercel, and changing the
+password takes effect immediately with no redeploy. Only the bcrypt hash is ever stored.
+
+### 1.6 Deploy
 
 Trigger a deployment (push to `main`, or **Deploy** in the dashboard). Build runs
 `npm run build` and publishes `dist/` plus the `api/` function.
 
-### 1.6 Custom domain
+### 1.7 Custom domain
 
 Add your domain in **Settings → Domains**, then set `PUBLIC_SITE_URL` and `ALLOWED_ORIGIN` to
 the final `https://` URL and redeploy. Per-route canonical/OG tags are derived from it.
@@ -135,6 +161,8 @@ Notes:
 - The server serves `dist/` with an SPA fallback, so deep links work without extra config.
 - `trust proxy` is enabled, so `x-forwarded-for` drives rate limiting and the client IP.
 - Run migrations once with `npm run db:setup` against the production database.
+- Set the admin password with `npm run set-password -- "…"` (stored in the database), or via
+  `ADMIN_PASSWORD_HASH` in the environment. Either works; the database takes priority.
 
 ---
 

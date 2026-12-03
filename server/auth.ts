@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import type { NextFunction, Request, Response } from "express";
 import { env } from "./env";
+import { getAdminPasswordHash } from "./db";
 
 const COOKIE_NAME = "yb_session";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -15,8 +16,16 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Verifies the admin password. Priority:
+ *   1. hash stored in the database (admin_credentials) — set via SQL /
+ *      `npm run set-password`, so it can be rotated without a redeploy;
+ *   2. ADMIN_PASSWORD_HASH env var (fallback if the DB row is absent);
+ *   3. ADMIN_PASSWORD plaintext (development only).
+ */
 export async function verifyPassword(plain: string): Promise<boolean> {
-  if (env.adminPasswordHash) return bcrypt.compare(plain, env.adminPasswordHash);
+  const hash = (await getAdminPasswordHash()) ?? env.adminPasswordHash;
+  if (hash) return bcrypt.compare(plain, hash);
   if (!env.isProd && env.adminPassword) return safeEqual(plain, env.adminPassword);
   return false;
 }
