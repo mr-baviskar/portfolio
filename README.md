@@ -112,17 +112,17 @@ All other content (identity, bio, skills, projects, links) is real and taken fro
 
 The build output is a static SPA in `dist/`. Deploy it to any static host.
 
-**Vercel / Netlify / Cloudflare Pages** — connect the repo, build command `npm run build`,
+**Vercel** — the repository's `vercel.json` sets the Vite framework preset, `npm ci`
+install command, `npm run build` build command, `dist` output directory, and SPA fallback
+for client-side routes. These values override the project's dashboard framework preset.
+
+**Netlify / Cloudflare Pages** — connect the repo, build command `npm run build`,
 output directory `dist`.
 
 **GitHub Pages** — since routes are client-side, add a history fallback so deep links
 (`/projects`, `/blogs`, `/resume`) resolve to `index.html`.
 
 - Netlify — add `public/_redirects` with: `/*  /index.html  200`
-- Vercel — `vercel.json`:
-  ```json
-  { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-  ```
 - GitHub Pages — use a `404.html` copy of `index.html` (SPA redirect trick).
 
 Before deploying, set the real domain in the `canonical` link in

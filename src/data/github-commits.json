@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-03T11:48:55.060Z",
+  "generatedAt": "2026-12-03T12:31:53.142Z",
   "user": "yashbaviskar15",
-  "total": 261,
+  "total": 235,
   "months": [
     {
       "label": "Jun",
       "from": "2026-06-01",
-      "value": 19
+      "value": 16
     },
     {
       "label": "Jul",
@@ -16,7 +16,7 @@
     {
       "label": "Aug",
       "from": "2026-08-01",
-      "value": 112
+      "value": 95
     },
     {
       "label": "Sep",
@@ -26,12 +26,12 @@
     {
       "label": "Oct",
       "from": "2026-10-01",
-      "value": 10
+      "value": 8
     },
     {
       "label": "Nov",
       "from": "2026-11-01",
-      "value": 70
+      "value": 66
     }
   ]
 }
