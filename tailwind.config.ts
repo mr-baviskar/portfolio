@@ -39,14 +39,15 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          foreground: "hsl(var(--brand-foreground))",
+        },
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
-        grotesk: ['"Space Grotesk"', "sans-serif"],
-        serif: ['"Averia Serif Libre"', "serif"],
-        handwriting: ["Caveat", "cursive"],
+        grotesk: ['"Space Grotesk"', "Inter", "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
-        quicksand: ["Quicksand", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

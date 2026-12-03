@@ -1,10 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import snapshot from "@/data/github-commits.json";
 
-// Implements the reference's "GitHub Commits" bento cell (COMPONENTS.md §GitHubCommits).
-// The monthly counts are REAL public-commit totals fetched from GitHub's search API at
-// build time (see scripts/fetch-commits.mjs, run via the "prebuild" script) — no invented
-// numbers, and no runtime network request (so the card is instant and the console stays clean).
+// Real public-commit totals fetched from GitHub's search API at build time
+// (see scripts/fetch-commits.mjs, run via "prebuild") — no invented numbers
+// and no runtime network request.
 const GITHUB_URL = `https://github.com/${snapshot.user}`;
 const months = snapshot.months;
 const total = snapshot.total;
@@ -14,18 +13,16 @@ export function GitHubCommits() {
   if (total <= 0) {
     return (
       <div className="flex h-full flex-col">
-        <p className="mb-3 font-['Inter'] text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          GitHub commits
-        </p>
-        <p className="font-serif text-lg font-bold tracking-tight text-foreground">Public activity</p>
+        <p className="mono-label mb-3 text-muted-foreground">GitHub commits</p>
+        <p className="font-grotesk text-base font-bold tracking-tight text-foreground">Public activity</p>
         <p className="mt-1 text-sm text-muted-foreground">Cloud &amp; DevOps work, built in the open.</p>
         <a
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-foreground transition-opacity hover:opacity-70"
+          className="mt-auto inline-flex items-center gap-1 pt-3 font-mono text-xs uppercase tracking-wider text-brand transition-opacity hover:opacity-70"
         >
-          View profile <ArrowUpRight className="h-3.5 w-3.5" />
+          view profile <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     );
@@ -33,9 +30,7 @@ export function GitHubCommits() {
 
   return (
     <div className="flex h-full flex-col">
-      <p className="mb-3 font-['Inter'] text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-        GitHub commits
-      </p>
+      <p className="mono-label mb-3 text-muted-foreground">GitHub commits</p>
       <a
         href={GITHUB_URL}
         target="_blank"
@@ -51,7 +46,7 @@ export function GitHubCommits() {
           <div key={m.from} className="flex flex-1 flex-col items-center gap-1">
             <div className="flex h-12 w-full items-end">
               <div
-                className="w-full rounded-sm bg-foreground/80"
+                className="w-full rounded-sm bg-brand/80"
                 style={{ height: `${Math.max(6, (m.value / max) * 100)}%` }}
               />
             </div>

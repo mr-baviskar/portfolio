@@ -1,0 +1,21 @@
+{
+  "name": "Yash Baviskar — Cloud & DevOps Engineer",
+  "short_name": "Yash Baviskar",
+  "description": "Portfolio of Yash Baviskar — Junior Cloud Support Engineer and aspiring Cloud & DevOps Engineer (AWS, Linux, Docker, Terraform, CI/CD).",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "categories": ["portfolio", "productivity", "developer"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

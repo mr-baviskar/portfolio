@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-const FLAG = "yash-intro-visited";
+const FLAG = "portfolio-boot-visited";
 
-/** Full-screen intro shown once per session; fades out after a short delay. */
+/** Brief boot sequence shown once per session. */
 export function IntroLoader() {
   const reduce = useReducedMotion();
   const [visible, setVisible] = useState(() => {
@@ -22,7 +22,7 @@ export function IntroLoader() {
     } catch {
       /* ignore */
     }
-    const delay = reduce ? 400 : 1400;
+    const delay = reduce ? 350 : 1200;
     const t = setTimeout(() => setVisible(false), delay);
     return () => clearTimeout(t);
   }, [visible, reduce]);
@@ -38,23 +38,20 @@ export function IntroLoader() {
           role="status"
           aria-label="Loading portfolio"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="font-grotesk text-4xl font-bold tracking-tight"
-          >
-            yash
-            <motion.span
-              animate={{ opacity: [1, 0.2, 1] }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+          <div className="w-full max-w-sm px-6 font-mono text-sm">
+            <p className="text-brand">
+              <span className="text-muted-foreground">yash@cloud</span>:~$ boot
+            </p>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
+              className="mt-2 text-muted-foreground"
             >
-              .
-            </motion.span>
-          </motion.div>
-          <span className="absolute bottom-10 left-5 font-mono text-[9px] leading-[1.15] text-foreground/70 sm:bottom-6 sm:left-6">
-            cloud · devops · aws
-          </span>
+              initializing portfolio
+              <span className="animate-cursor text-brand">_</span>
+            </motion.p>
+          </div>
         </motion.div>
       ) : null}
     </AnimatePresence>

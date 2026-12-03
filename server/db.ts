@@ -1,0 +1,65 @@
+import pg from "pg";
+import { env } from "./env";
+import type { ContentKey, ContentMap } from "../src/content/types";
+
+const { Pool } = pg;
+
+const isLocal = /localhost|127\.0\.0\.1|::1/.test(env.databaseUrl);
+
+export const pool = new Pool({
+  connectionString: env.databaseUrl,
+  // Hosted Postgres (Neon, Supabase, …) requires TLS.
+  ssl: isLocal ? undefined : { rejectUnauthorized: false },
+  max: 5,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+});
+
+pool.on("error", (err) => {
+  // eslint-disable-next-line no-console
+  console.error("[db] unexpected idle client error", err);
+});
+
+export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
+  text: string,
+  params?: unknown[],
+): Promise<pg.QueryResult<T>> {
+  return pool.query<T>(text, params as never);
+}
+
+export async function getAllContent(): Promise<Partial<ContentMap>> {
+  const { rows } = await query<{ key: string; value: unknown }>(
+    "select key, value from content",
+  );
+  const out: Record<string, unknown> = {};
+  for (const row of rows) out[row.key] = row.value;
+  return out as Partial<ContentMap>;
+}
+
+export async function getContent<K extends ContentKey>(key: K): Promise<ContentMap[K] | null> {
+  const { rows } = await query<{ value: ContentMap[K] }>(
+    "select value from content where key = $1",
+    [key],
+  );
+  return rows[0]?.value ?? null;
+}
+
+export async function setContent<K extends ContentKey>(
+  key: K,
+  value: ContentMap[K],
+): Promise<void> {
+  await query(
+    `insert into content (key, value, updated_at) values ($1, $2, now())
+     on conflict (key) do update set value = excluded.value, updated_at = now()`,
+    [key, JSON.stringify(value)],
+  );
+}
+
+export async function isDbHealthy(): Promise<boolean> {
+  try {
+    await query("select 1");
+    return true;
+  } catch {
+    return false;
+  }
+}

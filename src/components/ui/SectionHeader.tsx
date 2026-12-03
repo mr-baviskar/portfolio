@@ -1,6 +1,9 @@
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/ui/Reveal";
 
 interface SectionHeaderProps {
+  /** Telemetry index, e.g. "02". */
+  index?: string;
   eyebrow?: string;
   title: string;
   note?: string;
@@ -8,24 +11,19 @@ interface SectionHeaderProps {
   id?: string;
 }
 
-export function SectionHeader({ eyebrow, title, note, className, id }: SectionHeaderProps) {
+/** Numbered console section header with a rule line. */
+export function SectionHeader({ index, eyebrow, title, note, className, id }: SectionHeaderProps) {
   return (
-    <div id={id} className={cn("mb-8", className)}>
-      {eyebrow ? (
-        <p className="mb-1 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          {eyebrow}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-          {title}
-        </h2>
-        {note ? (
-          <span className="origin-left -rotate-1 font-handwriting text-xl text-muted-foreground/70 md:text-2xl">
-            {note}
-          </span>
-        ) : null}
+    <Reveal className={cn("mb-8", className)}>
+      <div id={id} className="flex items-center gap-3">
+        {index ? <span className="mono-label text-brand">{index}</span> : null}
+        <span className="h-px flex-1 bg-border" />
+        {eyebrow ? <span className="mono-label text-muted-foreground">{eyebrow}</span> : null}
       </div>
-    </div>
+      <h2 className="mt-3 font-grotesk text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+        {title}
+      </h2>
+      {note ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{note}</p> : null}
+    </Reveal>
   );
 }

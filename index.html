@@ -4,27 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <script>
-      // No-flash theme: set .dark before first paint
-      (function () {
-        try {
-          var saved = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var isDark = saved === "dark" || (!saved && prefersDark);
-          document.documentElement.classList.toggle("dark", isDark);
-        } catch (e) {}
-      })();
-    </script>
+    <!-- No-flash theme applied before first paint (external so CSP can stay strict) -->
+    <script src="/theme-init.js"></script>
 
     <title>Yash Baviskar</title>
     <meta name="description" content="Yash Baviskar — Junior Cloud Support Engineer and aspiring Cloud & DevOps Engineer. AWS, Linux, Docker, Terraform, CI/CD." />
     <meta name="author" content="Yash Baviskar" />
-    <meta name="theme-color" content="#FCFCFD" />
+    <meta name="theme-color" content="#0B0F14" />
     <meta name="keywords" content="Yash Baviskar, Cloud Support Engineer, DevOps Engineer, AWS, Linux, Docker, Terraform, Kubernetes, CI/CD, portfolio" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="/" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Yash Baviskar" />
+    <meta name="mobile-web-app-capable" content="yes" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -38,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&family=Averia+Serif+Libre:wght@300;400;700&family=Caveat:wght@400..700&family=JetBrains+Mono:wght@300..700&family=Quicksand:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 

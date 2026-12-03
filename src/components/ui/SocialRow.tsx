@@ -1,4 +1,4 @@
-import { profile } from "@/data/profile";
+import { useContent } from "@/content/ContentProvider";
 import { cn } from "@/lib/utils";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
@@ -14,30 +14,29 @@ const iconFor = (label: string) => {
 };
 
 export function SocialRow({ className }: { className?: string }) {
+  const { content } = useContent();
   return (
-    <div className={cn("flex items-center gap-5", className)}>
-      {profile.socials.map((s) => {
+    <div className={cn("flex items-center gap-2", className)}>
+      {content.profile.socials.map((s) => {
         const Icon = iconFor(s.label);
         return (
-          <div key={s.label} className="group relative">
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="text-muted-foreground transition-colors duration-200 hover:text-foreground"
-            >
-              {Icon ? <Icon className="h-5 w-5" /> : <span className="text-sm">{s.label}</span>}
-            </a>
-            <span
-              role="tooltip"
-              className="pointer-events-none invisible absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-background/80 px-3 py-1.5 text-sm font-medium text-foreground opacity-0 shadow-md backdrop-blur-md transition-[opacity,visibility] duration-100 group-hover:visible group-hover:opacity-100"
-            >
-              {s.label}
-            </span>
-          </div>
+          <a
+            key={label_key(s.label, s.href)}
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={s.label}
+            title={s.label}
+            className="inline-flex h-9 w-9 items-center justify-center rounded border border-border bg-card text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+          >
+            {Icon ? <Icon className="h-4 w-4" /> : <span className="font-mono text-[10px] uppercase">{s.label.slice(0, 2)}</span>}
+          </a>
         );
       })}
     </div>
   );
+}
+
+function label_key(label: string, href: string) {
+  return `${label}-${href}`;
 }

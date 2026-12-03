@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Send } from "lucide-react";
-import { profile } from "@/data/profile";
-import { Reveal } from "@/components/ui/Reveal";
-
-// Optional: set a form endpoint (Formspree/EmailJS/serverless) to POST to.
-// When empty, the form falls back to a mailto: draft.
-const ENDPOINT = "";
+import { api, ApiError } from "@/lib/api";
+import { useContent } from "@/content/ContentProvider";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const { content } = useContent();
+  const [form, setForm] = useState({ name: "", email: "", message: "", company: "" });
   const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
 
-  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((p) => ({ ...p, [k]: e.target.value }));
+  const update =
+    (k: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((p) => ({ ...p, [k]: e.target.value }));
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,76 +24,122 @@ export function Contact() {
     }
     setSending(true);
     try {
-      if (ENDPOINT) {
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(form),
-        });
-        if (!res.ok) throw new Error("Request failed");
-      } else if (profile.email) {
-        const subject = encodeURIComponent(`Portfolio contact from ${form.name}`);
-        const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
-        window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-      } else {
-        throw new Error("No contact endpoint configured");
-      }
-      toast.success("Message sent successfully!");
-      setForm({ name: "", email: "", message: "" });
-    } catch {
-      toast.error("Could not send message. Please try again or reach out on LinkedIn.");
+      await api.sendContact(form);
+      toast.success("Message sent — thank you!");
+      setForm({ name: "", email: "", message: "", company: "" });
+      setDone(true);
+    } catch (err) {
+      const msg =
+        err instanceof ApiError && err.status === 429
+          ? "Too many messages. Please try again later."
+          : "Could not send right now. Reach out on LinkedIn instead.";
+      toast.error(msg);
     } finally {
       setSending(false);
     }
   };
 
-  return (
-    <section id="contact" className="relative scroll-mt-11 px-6 py-16" style={{ fontFamily: "'Quicksand', ui-sans-serif, system-ui" }}>
-      <div className="mx-auto max-w-3xl">
-        <Reveal y={40}>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground md:text-base">
-            Contact
-          </p>
-          <p className="mb-8 text-lg font-semibold text-foreground/60 md:text-xl">
-            Feel free to reach out — I'm happy to connect.
-          </p>
+  const inputCls =
+    "w-full rounded-md border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand";
 
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  return (
+    <section id="contact" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-20">
+      <SectionHeader index="05" eyebrow="contact" title={content.contact.heading} note={content.contact.blurb} />
+
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.4fr_0.6fr]">
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          {/* Honeypot — hidden from humans, tempting to bots. */}
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden
+            value={form.company}
+            onChange={update("company")}
+            className="absolute left-[-9999px] h-0 w-0 opacity-0"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="c-name" className="mono-label mb-1.5 block text-muted-foreground">
+                name
+              </label>
               <input
+                id="c-name"
                 value={form.name}
                 onChange={update("name")}
                 placeholder="Your name"
-                aria-label="Your name"
-                className="w-full rounded-lg border border-input bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-foreground/40"
+                className={inputCls}
+                required
               />
+            </div>
+            <div>
+              <label htmlFor="c-email" className="mono-label mb-1.5 block text-muted-foreground">
+                email
+              </label>
               <input
+                id="c-email"
                 type="email"
                 value={form.email}
                 onChange={update("email")}
-                placeholder="Your email"
-                aria-label="Your email"
-                className="w-full rounded-lg border border-input bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-foreground/40"
+                placeholder="you@example.com"
+                className={inputCls}
+                required
               />
             </div>
+          </div>
+          <div>
+            <label htmlFor="c-msg" className="mono-label mb-1.5 block text-muted-foreground">
+              message
+            </label>
             <textarea
+              id="c-msg"
               value={form.message}
               onChange={update("message")}
               placeholder="Your message"
-              aria-label="Your message"
-              rows={5}
-              className="w-full resize-y rounded-lg border border-input bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-foreground/40"
+              rows={6}
+              className={`${inputCls} resize-y`}
+              required
             />
-            <button
-              type="submit"
-              disabled={sending}
-              className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              <Send className="h-4 w-4" />
-              {sending ? "Sending…" : "Send message"}
-            </button>
-          </form>
-        </Reveal>
+          </div>
+          <button
+            type="submit"
+            disabled={sending}
+            className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 font-mono text-xs uppercase tracking-wider transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" />
+            {sending ? "sending…" : "send message"}
+          </button>
+          {done ? (
+            <p className="font-mono text-xs text-brand">status: received · thank you</p>
+          ) : null}
+        </form>
+
+        <div className="space-y-4">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="mono-label text-muted-foreground">direct</p>
+            {content.profile.socials.map((s) => (
+              <a
+                key={s.href}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-sm text-foreground transition-colors last:border-0 hover:text-brand"
+              >
+                <span>{s.label}</span>
+                <span className="font-mono text-xs text-muted-foreground">
+                  {s.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                </span>
+              </a>
+            ))}
+          </div>
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="mono-label text-muted-foreground">availability</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-foreground">
+              <span className="h-2 w-2 rounded-full bg-brand animate-pulse-ring" />
+              Open to cloud &amp; DevOps roles
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

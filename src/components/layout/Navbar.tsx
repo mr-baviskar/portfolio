@@ -3,43 +3,36 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { navItems } from "@/data/nav";
-import { profile } from "@/data/profile";
+import { useContent } from "@/content/ContentProvider";
 import { cn } from "@/lib/utils";
 import { ShuffleText } from "@/components/ui/ShuffleText";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
-function Hamburger({ open, className }: { open: boolean; className?: string }) {
+function Hamburger({ open }: { open: boolean }) {
   return (
-    <svg
-      strokeWidth={2.5}
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 32 32"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn("h-5 w-5 transition-transform ease-in-out", open && "-rotate-45", className)}
-      style={{ transitionDuration: "500ms" }}
-      aria-hidden
-    >
-      <path
-        className="transition-all ease-in-out"
-        style={{
-          transitionDuration: "500ms",
-          strokeDasharray: open ? "20 300" : "12 63",
-          strokeDashoffset: open ? "-32.42px" : undefined,
-        }}
-        d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"
+    <span className="relative block h-4 w-5" aria-hidden>
+      <span
+        className="absolute left-0 h-[2px] w-5 bg-current transition-all duration-300"
+        style={{ top: open ? 7 : 2, transform: open ? "rotate(45deg)" : "none" }}
       />
-      <path d="M7 16 27 16" />
-    </svg>
+      <span
+        className="absolute left-0 top-[7px] h-[2px] w-5 bg-current transition-all duration-300"
+        style={{ opacity: open ? 0 : 1 }}
+      />
+      <span
+        className="absolute left-0 h-[2px] w-5 bg-current transition-all duration-300"
+        style={{ top: open ? 7 : 12, transform: open ? "rotate(-45deg)" : "none" }}
+      />
+    </span>
   );
 }
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { content } = useContent();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -48,20 +41,18 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
+  useEffect(() => setOpen(false), [location.pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen]);
+  }, [open]);
 
   const go = useCallback(
     (href: string) => {
-      setMenuOpen(false);
+      setOpen(false);
       if (href.startsWith("/#")) {
         const id = href.split("#")[1];
         navigate("/");
@@ -76,124 +67,94 @@ export function Navbar() {
   const openSearch = () => window.dispatchEvent(new Event("open-command-palette"));
 
   return (
-    <div
-      className={cn(
-        "fixed left-0 right-0 top-0 z-50 w-full transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)]",
-        scrolled ? "px-4 pt-3 md:px-8" : "px-0 pt-0",
-      )}
-    >
-      {/* Desktop nav */}
-      <nav
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
         className={cn(
-          "mx-auto hidden w-full max-w-5xl items-center justify-between transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] md:flex",
+          "mx-auto flex items-center justify-between transition-all duration-300",
           scrolled
-            ? "h-[52px] rounded-2xl border border-border/70 bg-background/75 px-5 shadow-[0_12px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl backdrop-saturate-150 dark:shadow-[0_12px_30px_rgba(0,0,0,0.25)]"
-            : "h-16 rounded-none border border-transparent bg-transparent px-6 md:px-12",
+            ? "mt-2 h-12 max-w-5xl rounded-lg border border-border bg-background/80 px-4 backdrop-blur-xl"
+            : "h-16 max-w-6xl border-b border-border/60 px-5 md:px-8",
         )}
       >
-        <Link
-          to="/"
-          className="font-grotesk text-xl font-semibold tracking-tight text-foreground"
-          aria-label={`${profile.name} — home`}
-        >
-          <ShuffleText>{profile.wordmark}</ShuffleText>
+        <Link to="/" className="flex items-center gap-2" aria-label={`${content.profile.name} — home`}>
+          <span className="h-2 w-2 rounded-full bg-brand animate-pulse-ring" />
+          <span className="font-grotesk text-lg font-bold tracking-tight text-foreground">
+            <ShuffleText>{content.profile.wordmark}</ShuffleText>
+            <span className="text-brand">.</span>
+          </span>
+          <span className="mono-label hidden text-muted-foreground sm:inline">@cloud</span>
         </Link>
 
-        <div className="mr-10 flex items-center gap-8">
-          <button
-            type="button"
-            onClick={openSearch}
-            aria-label="Search"
-            className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Search className="h-[14px] w-[14px]" strokeWidth={2.5} />
-          </button>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {navItems.map((item) => (
             <button
               key={item.label}
               onClick={() => go(item.href)}
-              className="text-base font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+              className="rounded px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
             >
               <ShuffleText>{item.label}</ShuffleText>
             </button>
           ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-        </div>
-      </nav>
-
-      {/* Mobile nav */}
-      <motion.div
-        className={cn(
-          "mx-auto flex flex-col overflow-hidden md:hidden",
-          scrolled
-            ? "mx-auto max-w-[95%] rounded-2xl border border-border/70 bg-background/80 backdrop-blur-xl"
-            : "border border-transparent bg-transparent",
-        )}
-        animate={{ height: menuOpen ? "100dvh" : scrolled ? 48 : 56 }}
-        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-      >
-        <div className={cn("flex shrink-0 items-center justify-between", scrolled ? "h-[48px] px-4" : "h-14 px-6")}>
-          <Link
-            to="/"
-            onClick={() => setMenuOpen(false)}
-            className="font-grotesk text-lg font-semibold tracking-tight text-foreground"
-          >
-            <ShuffleText>{profile.wordmark}</ShuffleText>
-          </Link>
           <button
             type="button"
-            onClick={() => setMenuOpen((p) => !p)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            className="z-[60] flex h-9 w-9 items-center justify-center rounded-full text-foreground"
+            onClick={openSearch}
+            aria-label="Search"
+            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
           >
-            <Hamburger open={menuOpen} />
+            <Search className="h-4 w-4" />
           </button>
-        </div>
+          <ThemeToggle className="ml-1 h-8 w-8" />
+        </nav>
 
-        <AnimatePresence>
-          {menuOpen ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, delay: 0.15 }}
-              className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-6 pt-6"
-            >
-              {navItems.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: -12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 + 0.2, duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                >
-                  <button
-                    onClick={() => go(item.href)}
-                    className="block w-full rounded-xl px-4 py-4 text-left text-[2rem] font-bold text-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground"
-                  >
-                    {item.label}
-                  </button>
-                </motion.div>
-              ))}
+        <button
+          type="button"
+          onClick={() => setOpen((p) => !p)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          className="inline-flex h-9 w-9 items-center justify-center rounded text-foreground md:hidden"
+        >
+          <Hamburger open={open} />
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.nav
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "100dvh", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            className="fixed inset-x-0 top-0 -z-10 flex flex-col justify-center gap-1 overflow-hidden bg-background px-6 pt-16 md:hidden"
+            aria-label="Mobile"
+          >
+            {navItems.map((item, i) => (
+              <motion.button
+                key={item.label}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 + 0.1, duration: 0.3 }}
+                onClick={() => go(item.href)}
+                className="flex items-baseline gap-3 border-b border-border py-4 text-left font-grotesk text-3xl font-bold text-foreground"
+              >
+                <span className="mono-label text-brand">{String(i + 1).padStart(2, "0")}</span>
+                {item.label}
+              </motion.button>
+            ))}
+            <div className="mt-6 flex items-center gap-3">
+              <ThemeToggle />
               <button
                 onClick={() => {
-                  setMenuOpen(false);
-                  setTimeout(openSearch, 100);
+                  setOpen(false);
+                  setTimeout(openSearch, 120);
                 }}
-                className="mt-4 flex w-full items-center gap-3 rounded-xl px-4 py-4 text-lg font-semibold text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                className="inline-flex h-9 items-center gap-2 rounded border border-border px-3 font-mono text-xs uppercase tracking-wider text-muted-foreground"
               >
-                <Search className="h-5 w-5" /> Search…
+                <Search className="h-4 w-4" /> Search
               </button>
-              <div className="mt-2 px-4">
-                <ThemeToggle className="h-10 w-10" />
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </motion.div>
-    </div>
+            </div>
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
+    </header>
   );
 }

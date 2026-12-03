@@ -1,55 +1,47 @@
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 
-interface ShuffleTextProps {
-  children: string;
-  className?: string;
-  /** center-weighted stagger for a wave effect */
-  center?: boolean;
-}
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*";
 
-/**
- * Per-character hover "shuffle": the visible copy slides up while an identical
- * copy slides in from below. Mirrors the reference navbar/logo effect.
- */
-export function ShuffleText({ children, className, center = false }: ShuffleTextProps) {
-  const step = 0.035;
-  const chars = children.split("");
-  const mid = (chars.length - 1) / 2;
+/** Terminal-style text scramble on hover. */
+export function ShuffleText({ children, className }: { children: string; className?: string }) {
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(children);
+  const timer = useRef<number | null>(null);
 
-  const delayFor = (i: number) => (center ? step * Math.abs(i - mid) : step * i);
+  useEffect(() => {
+    setDisplay(children);
+  }, [children]);
+
+  useEffect(() => () => {
+    if (timer.current) window.clearInterval(timer.current);
+  }, []);
+
+  const scramble = () => {
+    if (reduce) return;
+    if (timer.current) window.clearInterval(timer.current);
+    let frame = 0;
+    timer.current = window.setInterval(() => {
+      setDisplay(
+        children
+          .split("")
+          .map((ch, i) => {
+            if (ch === " ") return " ";
+            return i < frame ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          })
+          .join(""),
+      );
+      frame += 1;
+      if (frame > children.length) {
+        if (timer.current) window.clearInterval(timer.current);
+        setDisplay(children);
+      }
+    }, 26);
+  };
 
   return (
-    <motion.span
-      initial="initial"
-      whileHover="hovered"
-      className={cn("relative block overflow-hidden", className)}
-      style={{ lineHeight: 1.15 }}
-    >
-      <span className="block">
-        {chars.map((c, i) => (
-          <motion.span
-            key={`a-${i}`}
-            variants={{ initial: { y: 0 }, hovered: { y: "-100%" } }}
-            transition={{ ease: "easeInOut", delay: delayFor(i) }}
-            className="inline-block"
-          >
-            {c === " " ? "\u00A0" : c}
-          </motion.span>
-        ))}
-      </span>
-      <span className="absolute inset-0 block" aria-hidden>
-        {chars.map((c, i) => (
-          <motion.span
-            key={`b-${i}`}
-            variants={{ initial: { y: "100%" }, hovered: { y: 0 } }}
-            transition={{ ease: "easeInOut", delay: delayFor(i) }}
-            className="inline-block"
-          >
-            {c === " " ? "\u00A0" : c}
-          </motion.span>
-        ))}
-      </span>
-    </motion.span>
+    <span className={className} onMouseEnter={scramble}>
+      {display}
+    </span>
   );
 }

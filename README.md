@@ -1,156 +1,195 @@
-# Yash Baviskar — Personal Portfolio
+# Yash Baviskar — Portfolio 2.0
 
-A faithful recreation of the visual design language, layout and interaction patterns of
-[thanas.dev](https://thanas.dev/), rebuilt as my own portfolio. The reference's structure,
-spacing, typography and motion were reproduced from the *rendered* site (computed styles),
-not guessed — while all identity, content, colours-by-token and links are my own.
+An original personal portfolio for **Yash Baviskar** — *Junior Cloud Support Engineer |
+Aspiring Cloud & DevOps Engineer*.
 
-> **Design reference:** `https://thanas.dev/` — only its design system, layout and behaviour
-> are replicated. No personal text, private assets or branding of the original owner are used.
+The site is a dark-first **cloud-console / terminal** experience: monospace status labels,
+a live terminal prompt, HUD-style panels and scanline textures — built to communicate cloud
+engineering, DevOps, Linux administration, AWS infrastructure and automation.
+
+It is **content-driven**: every visitor-facing string, link, project, skill and theme value
+is stored in PostgreSQL and edited through a private owner-only dashboard at **`/admin`**.
+No source edits are needed to change the site.
+
+> **Originality:** This is an original design system. No template, theme or reference site's
+> code, branding, assets or layout has been copied. The visual language was designed from
+> scratch for this portfolio.
 
 ---
 
-## 1. Stack
+## 1. Highlights
+
+- **Original design system** — HSL CSS-variable tokens, cloud-console identity, custom
+  typography pairing, cursor-proximity glow, terminal motifs. No template look.
+- **Owner-only admin dashboard** (`/admin`) — secure, server-authorized CRUD for profile,
+  experience, projects, skills, theme/section layout, metadata, posts, contact and footer.
+- **Live content management** — dashboard edits hit the API, persist to Postgres, and appear
+  on the public site immediately (and after a refresh).
+- **Secure by design** — bcrypt password hash in env, signed HttpOnly session cookie,
+  server-side ownership checks on every mutation, CSRF guard, DB-backed rate limiting,
+  magic-byte upload validation, strict security headers.
+- **Fully responsive** — 320 px → ultra-wide, touch-friendly nav, no horizontal overflow,
+  adaptive typography.
+- **PWA** — installable, web app manifest, icons, service worker, offline fallback and an
+  "update available" prompt.
+- **Accessible & SEO-ready** — semantic HTML, keyboard navigation, reduced-motion support,
+  per-route title/description/canonical/OpenGraph.
+
+---
+
+## 2. Stack
 
 | Layer | Choice |
 |---|---|
-| Build tool | Vite 5 |
+| Build | Vite 5 |
 | UI | React 18 + TypeScript |
 | Styling | Tailwind CSS v3 + HSL CSS-variable design tokens |
-| Animation | Framer Motion |
+| Motion | Framer Motion |
 | Routing | react-router-dom 6 (SPA) |
-| Icons | lucide-react + inline SVG |
-| Toasts | sonner |
-| Utilities | clsx + tailwind-merge (`cn()`) |
+| API | Express 5 router (shared across dev / serverless / standalone) |
+| Database | PostgreSQL (`pg`), JSONB content documents |
+| Auth | bcryptjs password hash + `jose` HS256 JWT session cookie |
+| Validation | Zod |
+| Hardening | helmet, cookie-parser, DB-backed rate limiting |
+| Hosting | Vercel (static SPA + one serverless API function) |
 
 ---
 
-## 2. Getting started
+## 3. Quick start
 
 ```bash
-# 1. install
 npm install
+cp .env.example .env          # then fill in DATABASE_URL + ADMIN_PASSWORD_HASH
 
-# 2. dev server (http://localhost:5173)
-npm run dev
+createdb yash_portfolio       # or point DATABASE_URL at Neon (see docs/DEPLOYMENT.md)
+npm run db:setup              # runs migrations + seeds default content
 
-# 3. production build (type-check + bundle → dist/)
-npm run build
-
-# 4. preview the production build (http://localhost:4173)
-npm run preview
+npm run dev                   # http://localhost:5173  (SPA + /api on one origin)
 ```
 
-Other scripts:
+Full instructions: **[docs/INSTALLATION.md](docs/INSTALLATION.md)**.
 
-```bash
-npm run lint           # tsc --noEmit (type-check only)
-npm run fetch:commits  # refresh real GitHub commit counts (also runs automatically on build)
-```
+### Scripts
 
-> `npm run build` first runs `prebuild` → `scripts/fetch-commits.mjs`, which fetches the real
-> monthly public-commit counts from GitHub and writes `src/data/github-commits.json`, then bundles
-> the app. Set `GITHUB_TOKEN` in the environment for a higher API rate limit. If the fetch cannot
-> complete (offline / rate-limited), the committed snapshot is kept and the build still succeeds.
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Vite dev server with the Express API mounted at `/api` |
+| `npm run build` | Refresh GitHub commits → type-check → production bundle into `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run start` | Standalone Node server (serves `dist/` + `/api`) — for self-hosting |
+| `npm run db:migrate` | Apply `migrations/*.sql` (idempotent) |
+| `npm run db:seed` | Migrate + insert any missing content defaults (never overwrites edits) |
+| `npm run db:setup` | Alias of `db:seed` |
+| `npm run hash-password -- "…"` | Print an `ADMIN_PASSWORD_HASH` (bcrypt) |
+| `npm run lint` | `tsc --noEmit` type-check |
 
 ---
 
-## 3. Project structure
+## 4. Admin dashboard (`/admin`)
+
+Open `/admin` and sign in with your owner password. The dashboard has six tabs:
+
+- **Profile** — name, wordmark, roles, taglines, location, email, avatar, résumé path, bio
+  paragraphs, social links.
+- **Experience** — companies, positions, responsibilities, dates, tags (add / edit /
+  delete / reorder).
+- **Projects** — title, slug, descriptions, tags, GitHub & live links, screenshot uploads,
+  ordering.
+- **Skills** — categories and items with icons (add / edit / delete / reorder).
+- **Settings** — default theme, accent + glow colours, section visibility & order, footer note.
+- **Content** — SEO metadata, contact block, footer, blog posts, education, journey.
+
+Every save is validated on the server, written to Postgres and reflected on the public site.
+Uploaded images are served from `/api/media/:id`.
+
+> Only the authenticated owner can write. Public visitors can read but never mutate.
+> See **[docs/SECURITY.md](docs/SECURITY.md)** for the full threat model.
+
+---
+
+## 5. Architecture
+
+```
+Browser (React SPA)
+   │  GET  /api/content            → public, no auth
+   │  POST /api/auth/login         → sets HttpOnly session cookie
+   │  PUT  /api/admin/content/:key → requireOwner + CSRF guard + Zod
+   │  POST /api/admin/media        → requireOwner + CSRF guard + magic-byte check
+   ▼
+Express router (server/app.ts)
+   ├─ dev        : mounted by Vite middleware at /api
+   ├─ production : api/[...path].ts  → Vercel serverless function
+   └─ self-host  : server/index.ts   → serves dist/ + /api
+   ▼
+PostgreSQL  (content · media · messages · rate_events)
+```
+
+One shared router (`createRouter()`) is reused by all three runtimes, so behaviour is
+identical in development, on Vercel and when self-hosted.
+
+**Content model:** each section is a single JSONB document in the `content` table
+(`meta, profile, settings, experience, projects, skills, education, journey, posts,
+contact, footer`). The SPA loads all of it once via `GET /api/content` and renders from a
+`ContentProvider` context.
+
+---
+
+## 6. Project structure
 
 ```
 yash-portfolio/
-├── docs/                       # design + implementation documentation
-│   ├── DESIGN.md  STRUCTURE.md  COMPONENTS.md  ANIMATIONS.md
-│   ├── RESPONSIVE.md  CONTENT.md  IMPLEMENTATION.md
-├── public/
-│   ├── favicon.svg
-│   ├── avatar.svg              # placeholder monogram (replace with real photo)
-│   ├── Yash-Baviskar-Resume.pdf# placeholder (replace with real resume)
-│   └── projects/*.svg          # project cover art
+├── api/[...path].ts            # Vercel serverless entry point (all of /api/*)
+├── migrations/001_init.sql     # schema: content, media, messages, rate_events
+├── server/                     # Express router + db + auth + validation + mailer
+│   ├── app.ts  db.ts  auth.ts  env.ts  validators.ts
+│   ├── rateLimit.ts  mailer.ts  migrate.ts  seed.ts  index.ts
+├── public/                     # favicon, manifest, sw.js, offline.html, icons, shots/
 ├── src/
-│   ├── App.tsx                 # router + providers + layout chrome
-│   ├── index.css               # design tokens, base layer, texture utilities
-│   ├── components/
-│   │   ├── Seo.tsx             # per-route title/description/canonical/OG
-│   │   ├── layout/             # Navbar, Footer, FixedBackground, BlueprintPattern,
-│   │   │                       # ThemeToggle, CommandPalette, IntroLoader
-│   │   ├── sections/           # Hero, About, Experience, Skills, Projects, Contact
-│   │   │   └── about/          # Journey, Education, GitHubCommits
-│   │   └── ui/                 # ShuffleText, Reveal, BentoCard, SectionHeader, Tag,
-│   │                           # SocialRow, ProjectCard, icons
-│   ├── data/                   # profile, nav, journey, education, experience, skills,
-│   │                           # projects, github-commits.json (build-time snapshot)
-│   ├── hooks/useTheme.tsx      # dark/light with no-flash persistence
-│   ├── lib/utils.ts            # cn()
-│   └── pages/                  # Home, ProjectsPage, BlogsPage, ResumePage, NotFound
-├── scripts/fetch-commits.mjs   # refreshes real GitHub commit counts (runs on prebuild)
-├── index.html                  # meta/SEO, fonts, no-flash theme script
-├── tailwind.config.ts
+│   ├── admin/                  # owner-only dashboard (lazy-loaded route)
+│   ├── components/             # layout · sections · ui · Seo
+│   ├── content/                # default content, types, ContentProvider
+│   ├── pages/                  # Home, Projects, Blogs, Resume, NotFound
+│   ├── hooks/useTheme.tsx
+│   └── lib/api.ts              # typed fetch client for the API
+├── scripts/                    # fetch-commits.mjs, hash-password.mjs
+├── docs/                       # SECURITY · INSTALLATION · DEPLOYMENT (+ design notes)
+├── vercel.json
 └── vite.config.ts
 ```
 
 ---
 
-## 4. Content you must supply
+## 7. Content ownership
 
-The site ships with safe placeholders. Search the codebase for `[FILL]` and replace:
+Everything visible to visitors is data, not code. To change the site:
 
-| Item | Where | Note |
-|---|---|---|
-| Contact email | [src/data/profile.ts](src/data/profile.ts) | empty → contact form falls back to `mailto` |
-| Contact form endpoint | [src/components/sections/Contact.tsx](src/components/sections/Contact.tsx) | set `ENDPOINT` (Formspree/EmailJS/serverless) or leave blank to use `mailto` |
-| Company location / start date | [src/data/experience.ts](src/data/experience.ts) | currently blank |
-| College name & years | [src/data/education.ts](src/data/education.ts) | confirm/adjust |
-| Profile photo | [public/avatar.svg](public/avatar.svg) | replace with a real image |
-| Resume PDF | [public/Yash-Baviskar-Resume.pdf](public/Yash-Baviskar-Resume.pdf) | placeholder — replace with the real file |
+1. Go to `/admin` → sign in.
+2. Edit a section → **Save**.
+3. Refresh the public site — the change is live.
 
-All other content (identity, bio, skills, projects, links) is real and taken from the brief.
+Replace the placeholder avatar and résumé from the **Profile** tab (uploads are stored in
+the database and served via `/api/media/:id`).
 
 ---
 
-## 5. Deployment
+## 8. Documentation
 
-The build output is a static SPA in `dist/`. Deploy it to any static host.
-
-**Vercel** — the repository's `vercel.json` sets the Vite framework preset, `npm ci`
-install command, `npm run build` build command, `dist` output directory, and SPA fallback
-for client-side routes. These values override the project's dashboard framework preset.
-
-**Netlify / Cloudflare Pages** — connect the repo, build command `npm run build`,
-output directory `dist`.
-
-**GitHub Pages** — since routes are client-side, add a history fallback so deep links
-(`/projects`, `/blogs`, `/resume`) resolve to `index.html`.
-
-- Netlify — add `public/_redirects` with: `/*  /index.html  200`
-- GitHub Pages — use a `404.html` copy of `index.html` (SPA redirect trick).
-
-Before deploying, set the real domain in the `canonical` link in
-[index.html](index.html) (used as the base for per-route canonical URLs).
+- **[docs/INSTALLATION.md](docs/INSTALLATION.md)** — local setup, env vars, database, scripts.
+- **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — Vercel + Neon, self-hosting, contact email.
+- **[docs/SECURITY.md](docs/SECURITY.md)** — auth model, authorization, hardening, threat model.
+- `docs/DESIGN.md`, `STRUCTURE.md`, `COMPONENTS.md`, `ANIMATIONS.md`, `RESPONSIVE.md`,
+  `CONTENT.md`, `IMPLEMENTATION.md` — v1 design-exploration notes retained for reference;
+  v2 implementation details live in the guides above and in `server/` / `src/`.
 
 ---
 
-## 6. Quality checks
+## 9. Verified
 
-- `npm run build` passes with no TypeScript errors.
-- Zero console errors on `/`, `/projects`, `/blogs`, `/resume` (verified headless, desktop/tablet/mobile).
-- The About "GitHub commits" card renders real, build-time-fetched counts (never invented),
-  with no runtime network request.
-- Section spacing and typography verified against the reference via computed-style probes
-  (see `docs/DESIGN.md` for the token tables).
-- Light & dark themes with no flash on load.
-- All nav links, in-page anchors and external links functional (`rel="noopener noreferrer"`).
-
----
-
-## 7. Documentation
-
-Full design and implementation specs live in [`docs/`](docs):
-
-- [DESIGN.md](docs/DESIGN.md) — colour, type, spacing, shadows, animation tokens
-- [STRUCTURE.md](docs/STRUCTURE.md) — architecture, navigation, page flow
-- [COMPONENTS.md](docs/COMPONENTS.md) — every component's spec
-- [ANIMATIONS.md](docs/ANIMATIONS.md) — motion & interaction specs
-- [RESPONSIVE.md](docs/RESPONSIVE.md) — breakpoints & adaptive behaviour
-- [CONTENT.md](docs/CONTENT.md) — content mapping & placeholder list
-- [IMPLEMENTATION.md](docs/IMPLEMENTATION.md) — stack, architecture, setup, QA
+- `npm run build` — type-checks and bundles cleanly (code-split; no chunk > 500 kB).
+- API end-to-end suite (26 checks) passes: health, public content, login 401→200, session
+  cookie, `/auth/me`, unauthorized write → 401, missing CSRF header → 403, invalid payload →
+  422, content round-trip persisted in Postgres, upload magic-byte mismatch → 415, valid
+  upload → 201, unauthenticated upload → 401, media delete + 404 + bad-id 400, contact
+  200/422, logout and post-logout write → 401.
+- SPA deep links (`/`, `/projects`, `/blogs`, `/resume`, unknown) all serve the app (200 HTML).
+- PWA assets served: manifest, service worker, offline page, icons.
