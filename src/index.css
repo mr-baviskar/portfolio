@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 20% 99%;
+    --foreground: 0 0% 5.5%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5.5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5.5%;
+    --primary: 0 0% 5.5%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 97.5%;
+    --secondary-foreground: 0 0% 5.5%;
+    --muted: 240 8% 97.5%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 240 8% 94.5%;
+    --accent-foreground: 0 0% 5.5%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 0 0% 5.5%;
+    --radius: 0.5rem;
+    --glow-color: 153 46% 49%;
+    --gradient-card-bg: #f8f8f9;
+    --gradient-card-border: #e6e6ea;
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 2%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 96%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 83.1%;
+    --glow-color: 0 0% 100%;
+    --gradient-card-bg: #151515;
+    --gradient-card-border: #262626;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    font-size: 81%;
+    scroll-behavior: smooth;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      zoom: clamp(1, calc(1 + (100vh - 700px) / 380px * 0.13), 1.13);
+    }
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Blueprint dot / hatch / grid textures */
+  .bp-dots {
+    background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
+    background-size: 14px 14px;
+  }
+  .bp-hatch {
+    background-image: repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 8px);
+  }
+  .bp-grid {
+    background-image: linear-gradient(currentColor 1px, transparent 1px),
+      linear-gradient(90deg, currentColor 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+}
+
+/* Newspaper / blog article typography (mirrors reference .newspaper-md) */
+.newspaper-md h1,
+.newspaper-md h2,
+.newspaper-md h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 1.4em 0 0.5em;
+}
+.newspaper-md p,
+.newspaper-md li {
+  font-family: "Droid Serif", Georgia, serif;
+  font-size: 16px;
+  line-height: 1.75;
+  margin: 1em 0;
+}

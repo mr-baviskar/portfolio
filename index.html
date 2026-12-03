@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <script>
+      // No-flash theme: set .dark before first paint
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = saved === "dark" || (!saved && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Yash Baviskar</title>
+    <meta name="description" content="Yash Baviskar — Junior Cloud Support Engineer and aspiring Cloud & DevOps Engineer. AWS, Linux, Docker, Terraform, CI/CD." />
+    <meta name="author" content="Yash Baviskar" />
+    <meta name="theme-color" content="#FCFCFD" />
+    <meta name="keywords" content="Yash Baviskar, Cloud Support Engineer, DevOps Engineer, AWS, Linux, Docker, Terraform, Kubernetes, CI/CD, portfolio" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Yash Baviskar" />
+    <meta property="og:description" content="Junior Cloud Support Engineer and aspiring Cloud & DevOps Engineer." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Yash Baviskar" />
+    <meta name="twitter:description" content="Junior Cloud Support Engineer and aspiring Cloud & DevOps Engineer." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&family=Averia+Serif+Libre:wght@300;400;700&family=Caveat:wght@400..700&family=JetBrains+Mono:wght@300..700&family=Quicksand:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Yash Baviskar",
+        "jobTitle": "Junior Cloud Support Engineer",
+        "knowsAbout": ["AWS", "Linux", "Docker", "Terraform", "Kubernetes", "CI/CD"],
+        "sameAs": [
+          "https://github.com/yashbaviskar15",
+          "https://linkedin.com/in/yashbaviskar15"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>Yash Baviskar — Cloud Support &amp; DevOps Engineer</h1>
+      <p>
+        Junior Cloud Support Engineer and aspiring Cloud &amp; DevOps Engineer working with AWS,
+        Linux, Docker, Terraform and CI/CD.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
