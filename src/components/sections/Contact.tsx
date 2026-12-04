@@ -4,6 +4,7 @@ import { Send } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useContent } from "@/content/ContentProvider";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { socialIcon } from "@/components/ui/socialIcon";
 
 export function Contact() {
   const { content } = useContent();
@@ -44,7 +45,7 @@ export function Contact() {
 
   return (
     <section id="contact" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
-      <SectionHeader index="05" eyebrow="contact" title={content.contact.heading} note={content.contact.blurb} />
+      <SectionHeader index="06" eyebrow="contact" title={content.contact.heading} note={content.contact.blurb} />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_0.6fr]">
         <form onSubmit={onSubmit} className="surface space-y-4 p-6" noValidate>
@@ -115,20 +116,26 @@ export function Contact() {
         <div className="space-y-4">
           <div className="surface p-6">
             <p className="mono-label text-muted-foreground">direct</p>
-            {content.profile.socials.map((s) => (
-              <a
-                key={`${s.label}-${s.href}`}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-sm text-foreground transition-colors last:border-0 hover:text-brand"
-              >
-                <span>{s.label}</span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {s.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                </span>
-              </a>
-            ))}
+            {content.profile.socials.map((s, i) => {
+              const Icon = socialIcon(s.href, s.label);
+              return (
+                <a
+                  key={`${s.label}-${s.href}-${i}`}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-3 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-sm text-foreground transition-colors last:border-0 hover:text-brand"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand" />
+                    {s.label}
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {s.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                  </span>
+                </a>
+              );
+            })}
           </div>
           <div className="surface p-6">
             <p className="mono-label text-muted-foreground">availability</p>

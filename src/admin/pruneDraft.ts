@@ -64,6 +64,18 @@ export function pruneDraft<K extends ContentKey>(key: K, value: ContentMap[K]): 
       );
       return v as ContentMap[K];
     }
+    case "services": {
+      const v = (value as ContentMap["services"])
+        .map((s) => ({ ...s, points: s.points?.map((p) => p.trim()).filter(has) }))
+        .filter((s) => has(s.title) || has(s.description));
+      return v as ContentMap[K];
+    }
+    case "certifications": {
+      const v = (value as ContentMap["certifications"]).filter(
+        (c) => has(c.name) || has(c.issuer) || has(c.year),
+      );
+      return v as ContentMap[K];
+    }
     case "journey": {
       const v = (value as ContentMap["journey"]).filter((j) => has(j.year) || has(j.description));
       return v as ContentMap[K];

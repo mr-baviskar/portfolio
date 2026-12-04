@@ -17,7 +17,7 @@ export function LatestPosts() {
   return (
     <section id="writing" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeader index="06" eyebrow="notes" title="Latest writing" className="mb-0" />
+        <SectionHeader index="07" eyebrow="notes" title="Latest writing" className="mb-0" />
         <Link
           to="/blogs"
           className="mb-1 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"

@@ -28,6 +28,9 @@ const ExperiencePage = lazy(() =>
 const SkillsPage = lazy(() =>
   import("@/pages/SkillsPage").then((m) => ({ default: m.SkillsPage })),
 );
+const ServicesPage = lazy(() =>
+  import("@/pages/ServicesPage").then((m) => ({ default: m.ServicesPage })),
+);
 const ProjectsPage = lazy(() =>
   import("@/pages/ProjectsPage").then((m) => ({ default: m.ProjectsPage })),
 );
@@ -131,6 +134,7 @@ export function App() {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/experience" element={<ExperiencePage />} />
                 <Route path="/skills" element={<SkillsPage />} />
+                <Route path="/services" element={<ServicesPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/projects/:slug" element={<ProjectDetailPage />} />
                 <Route path="/blogs" element={<BlogsPage />} />

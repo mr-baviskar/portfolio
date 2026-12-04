@@ -139,6 +139,28 @@ const educationSchema = z
   )
   .max(20);
 
+const servicesSchema = z
+  .array(
+    z.object({
+      title: z.string().trim().max(120),
+      description: z.string().trim().max(1000),
+      points: z.array(z.string().trim().max(200)).max(12).optional(),
+    }),
+  )
+  .max(20);
+
+const certificationsSchema = z
+  .array(
+    z.object({
+      name: z.string().trim().max(200),
+      issuer: z.string().trim().max(160),
+      year: z.string().trim().max(60),
+      url: optionalHttpUrl,
+      image: urlOrPath.optional(),
+    }),
+  )
+  .max(40);
+
 const journeySchema = z
   .array(
     z.object({
@@ -182,7 +204,9 @@ export const contentSchemas: Record<ContentKey, z.ZodTypeAny> = {
   experience: experienceSchema,
   projects: projectsSchema,
   skills: skillsSchema,
+  services: servicesSchema,
   education: educationSchema,
+  certifications: certificationsSchema,
   journey: journeySchema,
   posts: postsSchema,
   contact: contactSchema,

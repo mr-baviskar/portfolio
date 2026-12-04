@@ -3,6 +3,7 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Journey } from "@/components/sections/about/Journey";
 import { Education } from "@/components/sections/about/Education";
+import { Certifications } from "@/components/sections/about/Certifications";
 import { GitHubCommits } from "@/components/sections/about/GitHubCommits";
 
 export function About() {
@@ -43,6 +44,14 @@ export function About() {
           <GitHubCommits />
         </BentoCard>
       </div>
+
+      {content.certifications.length > 0 ? (
+        <div className="mt-4 grid grid-cols-1 gap-4">
+          <BentoCard label="credentials">
+            <Certifications />
+          </BentoCard>
+        </div>
+      ) : null}
     </section>
   );
 }

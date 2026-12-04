@@ -8,7 +8,7 @@ export function Skills() {
 
   return (
     <section id="tech" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
-      <SectionHeader index="03" eyebrow="capabilities" title="Skills & stacks" />
+      <SectionHeader index="04" eyebrow="capabilities" title="Skills & stacks" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {content.skills.map((cat, ci) => (

@@ -1,4 +1,10 @@
-import type { EducationContent, JourneyContent, PostContent } from "@/content/types";
+import type {
+  CertificationContent,
+  EducationContent,
+  JourneyContent,
+  PostContent,
+  ServiceContent,
+} from "@/content/types";
 import { useSectionDraft } from "@/admin/useSectionDraft";
 import { SaveBar } from "@/admin/SaveBar";
 import { MediaUploader } from "@/admin/MediaUploader";
@@ -289,15 +295,121 @@ function JourneySection() {
   );
 }
 
+function ServicesSection() {
+  const { draft: items, set, save, saving, dirty, reset, error } = useSectionDraft("services");
+  const patch = (i: number, p: Partial<ServiceContent>) =>
+    set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  return (
+    <Panel
+      title="Services — what I do"
+      actions={
+        <Button
+          variant="ghost"
+          onClick={() => set((prev) => [...prev, { title: "", description: "", points: [] }])}
+        >
+          add service
+        </Button>
+      }
+    >
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
+      <p className="text-xs text-muted-foreground">
+        Each card's icon is chosen automatically from its title and description.
+      </p>
+      {items.map((s, i) => (
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
+          <ItemHeader
+            index={i}
+            title={s.title || "service"}
+            canUp={i > 0}
+            canDown={i < items.length - 1}
+            onUp={() => set((prev) => moveItem(prev, i, i - 1))}
+            onDown={() => set((prev) => moveItem(prev, i, i + 1))}
+            onRemove={() => set((prev) => prev.filter((_, j) => j !== i))}
+          />
+          <div className="space-y-3 p-3">
+            <Field label="Title">
+              <TextInput value={s.title} onChange={(e) => patch(i, { title: e.target.value })} />
+            </Field>
+            <Field label="Description">
+              <TextArea value={s.description} onChange={(e) => patch(i, { description: e.target.value })} />
+            </Field>
+            <Field label="Bullet points" hint="One per line — optional">
+              <TextArea
+                value={(s.points ?? []).join("\n")}
+                onChange={(e) => patch(i, { points: e.target.value.split("\n") })}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+function CertificationsSection() {
+  const { draft: items, set, save, saving, dirty, reset, error } = useSectionDraft("certifications");
+  const patch = (i: number, p: Partial<CertificationContent>) =>
+    set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  return (
+    <Panel
+      title="Certifications"
+      actions={
+        <Button variant="ghost" onClick={() => set((prev) => [...prev, { name: "", issuer: "", year: "" }])}>
+          add certification
+        </Button>
+      }
+    >
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
+      <p className="text-xs text-muted-foreground">
+        Shown in the About section. Leave empty to hide it entirely.
+      </p>
+      {items.map((c, i) => (
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
+          <ItemHeader
+            index={i}
+            title={c.name || "certification"}
+            canUp={i > 0}
+            canDown={i < items.length - 1}
+            onUp={() => set((prev) => moveItem(prev, i, i - 1))}
+            onDown={() => set((prev) => moveItem(prev, i, i + 1))}
+            onRemove={() => set((prev) => prev.filter((_, j) => j !== i))}
+          />
+          <div className="space-y-3 p-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Field label="Name" className="sm:col-span-2">
+                <TextInput value={c.name} onChange={(e) => patch(i, { name: e.target.value })} />
+              </Field>
+              <Field label="Year">
+                <TextInput value={c.year} onChange={(e) => patch(i, { year: e.target.value })} />
+              </Field>
+              <Field label="Issuer">
+                <TextInput value={c.issuer} onChange={(e) => patch(i, { issuer: e.target.value })} />
+              </Field>
+              <Field label="Credential URL" hint="Optional" className="sm:col-span-2">
+                <TextInput value={c.url ?? ""} onChange={(e) => patch(i, { url: e.target.value })} />
+              </Field>
+            </div>
+            <Field label="Badge image" hint="Optional — overrides the default award icon">
+              <MediaUploader value={c.image ?? ""} onChange={(url) => patch(i, { image: url })} />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
 export function ContentEditor() {
   return (
     <div className="space-y-4">
       <MetaSection />
       <ContactSection />
       <FooterSection />
-      <PostsSection />
+      <ServicesSection />
       <EducationSection />
+      <CertificationsSection />
       <JourneySection />
+      <PostsSection />
     </div>
   );
 }

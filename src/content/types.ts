@@ -113,6 +113,25 @@ export interface EducationContent {
   years: string;
 }
 
+/** A "what I do" capability card. Its icon is auto-derived from the text. */
+export interface ServiceContent {
+  title: string;
+  description: string;
+  /** Optional supporting bullet points. */
+  points?: string[];
+}
+
+/** A professional certification or credential. */
+export interface CertificationContent {
+  name: string;
+  issuer: string;
+  year: string;
+  /** Optional credential / verification URL. */
+  url?: string;
+  /** Optional badge image. */
+  image?: string;
+}
+
 export interface JourneyContent {
   year: string;
   suffix?: string;
@@ -157,7 +176,9 @@ export interface ContentMap {
   experience: ExperienceContent[];
   projects: ProjectContent[];
   skills: SkillCategoryContent[];
+  services: ServiceContent[];
   education: EducationContent[];
+  certifications: CertificationContent[];
   journey: JourneyContent[];
   posts: PostContent[];
   contact: ContactContent;
@@ -173,7 +194,9 @@ export const CONTENT_KEYS: ContentKey[] = [
   "experience",
   "projects",
   "skills",
+  "services",
   "education",
+  "certifications",
   "journey",
   "posts",
   "contact",

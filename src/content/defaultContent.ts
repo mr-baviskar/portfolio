@@ -51,6 +51,7 @@ export const defaultContent: ContentMap = {
       { id: "hero", label: "Hero", visible: true },
       { id: "about", label: "About", visible: true },
       { id: "experience", label: "Experience", visible: true },
+      { id: "services", label: "Services", visible: true },
       { id: "tech", label: "Skills", visible: true },
       { id: "projects", label: "Projects", visible: true },
       { id: "contact", label: "Contact", visible: true },
@@ -168,6 +169,33 @@ export const defaultContent: ContentMap = {
       ],
     },
   ],
+  services: [
+    {
+      title: "Cloud Operations",
+      description:
+        "Hands-on AWS operations across compute, storage, networking and identity — provisioning, right-sizing and day-to-day administration.",
+      points: ["EC2, S3, IAM & VPC", "CloudWatch monitoring & alarms", "Cost-aware resource sizing"],
+    },
+    {
+      title: "DevOps & Automation",
+      description:
+        "Containerised delivery and infrastructure as code, from Docker builds to Terraform-managed environments and automated pipelines.",
+      points: ["Docker & containerised services", "Terraform infrastructure as code", "CI/CD with GitHub Actions"],
+    },
+    {
+      title: "Linux Administration",
+      description:
+        "Comfortable on the command line — server setup, package and service management, permissions, networking and shell scripting.",
+      points: ["Ubuntu & Lubuntu servers", "Bash scripting & automation", "Users, permissions & services"],
+    },
+    {
+      title: "Monitoring & Observability",
+      description:
+        "Building visibility into systems with metrics, dashboards and alerting so issues are caught before they become incidents.",
+      points: ["Prometheus & Grafana", "Dashboards & alerting", "Log & metric troubleshooting"],
+    },
+  ],
+  certifications: [],
   education: [
     {
       institution: "Bachelor of Computer Applications",

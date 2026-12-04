@@ -12,7 +12,7 @@ export function Projects() {
   return (
     <section id="projects" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeader index="04" eyebrow="selected work" title="Projects" className="mb-0" />
+        <SectionHeader index="05" eyebrow="selected work" title="Projects" className="mb-0" />
         <Link
           to="/projects"
           className="mb-1 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"

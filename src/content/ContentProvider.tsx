@@ -50,6 +50,20 @@ const fallback: ContentContextValue = {
 
 const ContentContext = createContext<ContentContextValue>(fallback);
 
+/**
+ * Guarantees every built-in homepage section is present in the saved section
+ * order. Content saved before a new section shipped would otherwise omit it —
+ * this appends the missing built-ins so they can be toggled from the admin.
+ */
+function withBuiltInSections(content: ContentMap): ContentMap {
+  const order = [...content.settings.sectionOrder];
+  const present = new Set(order.map((s) => s.id));
+  for (const section of defaultContent.settings.sectionOrder) {
+    if (!present.has(section.id)) order.push(section);
+  }
+  return { ...content, settings: { ...content.settings, sectionOrder: order } };
+}
+
 export function ContentProvider({ children }: { children: ReactNode }) {
   const { setTheme } = useTheme();
   const [content, setContent] = useState<ContentMap>(defaultContent);
@@ -61,7 +75,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       const { content: remote } = await api.getContent();
-      setContent({ ...defaultContent, ...remote } as ContentMap);
+      setContent(withBuiltInSections({ ...defaultContent, ...remote } as ContentMap));
       setOffline(false);
     } catch {
       // API unreachable — keep rendering the bundled defaults.

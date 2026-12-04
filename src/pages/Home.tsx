@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
 import { Experience } from "@/components/sections/Experience";
+import { Services } from "@/components/sections/Services";
 import { Skills } from "@/components/sections/Skills";
 import { Projects } from "@/components/sections/Projects";
 import { LatestPosts } from "@/components/sections/LatestPosts";
@@ -15,6 +16,7 @@ const SECTION_MAP: Record<string, ReactNode> = {
   hero: <Hero />,
   about: <About />,
   experience: <Experience />,
+  services: <Services />,
   tech: <Skills />,
   projects: <Projects />,
   contact: <Contact />,
