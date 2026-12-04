@@ -7,7 +7,7 @@ import { useContent } from "@/content/ContentProvider";
 import { Button, Field, TextInput } from "@/admin/ui";
 
 export function Login() {
-  const { login } = useContent();
+  const { login, content } = useContent();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -32,22 +32,29 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="w-full max-w-sm">
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-secondary">
-              <Lock className="h-4 w-4 text-brand" />
-            </span>
-            <div>
-              <p className="font-grotesk text-lg font-bold tracking-tight text-foreground">
-                Owner sign in
-              </p>
-              <p className="mono-label text-muted-foreground">admin dashboard</p>
-            </div>
-          </div>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_50%_0%,hsl(var(--brand)/0.12),transparent_70%)]"
+      />
+      <div className="relative w-full max-w-sm">
+        <div className="surface p-7 text-center">
+          <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card">
+            <span
+              className="absolute -inset-1.5 rounded-full bg-[radial-gradient(circle,hsl(var(--brand)/0.2),transparent_70%)]"
+              aria-hidden
+            />
+            <Lock className="relative h-5 w-5 text-brand" />
+          </span>
 
-          <form onSubmit={onSubmit} className="space-y-4">
+          <h1 className="mt-4 font-grotesk text-xl font-bold tracking-tight text-foreground">
+            Owner sign in
+          </h1>
+          <p className="mono-label mt-1 text-muted-foreground">
+            {content.profile.wordmark}.admin dashboard
+          </p>
+
+          <form onSubmit={onSubmit} className="mt-6 space-y-4 text-left">
             <Field label="Password">
               <TextInput
                 type="password"

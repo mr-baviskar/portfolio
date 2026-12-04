@@ -94,7 +94,7 @@ function PostsSection() {
         <p className="font-mono text-xs text-muted-foreground">no posts yet</p>
       ) : null}
       {posts.map((post, i) => (
-        <div key={i} className="rounded-md border border-border bg-background p-3">
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background p-3">
           <div className="mb-3 flex justify-end">
             <Button variant="danger" onClick={() => set((prev) => prev.filter((_, j) => j !== i))}>
               remove
@@ -135,7 +135,7 @@ function EducationSection() {
     >
       <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {items.map((e, i) => (
-        <div key={i} className="rounded-md border border-border bg-background">
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
           <ItemHeader
             index={i}
             title={e.institution || "education"}
@@ -180,7 +180,7 @@ function JourneySection() {
     >
       <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {items.map((j, i) => (
-        <div key={i} className="rounded-md border border-border bg-background">
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
           <ItemHeader
             index={i}
             title={j.year || "milestone"}

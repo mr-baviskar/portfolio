@@ -76,7 +76,7 @@ export function CommandPalette() {
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_70px_-30px_hsl(var(--foreground)/0.5)]"
           >
             <div className="flex items-center gap-3 border-b border-border px-4">
               <Search className="h-4 w-4 text-muted-foreground" />
@@ -97,9 +97,11 @@ export function CommandPalette() {
                   <li key={`${item.kind}-${item.label}`}>
                     <button
                       onClick={() => select(item)}
-                      className="flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-muted"
+                      className="group flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-muted/60"
                     >
-                      <span className="text-sm text-foreground">{item.label}</span>
+                      <span className="text-sm text-foreground transition-colors group-hover:text-brand">
+                        {item.label}
+                      </span>
                       <span className="mono-label text-muted-foreground">{item.kind}</span>
                     </button>
                   </li>

@@ -128,7 +128,7 @@ export function SettingsEditor() {
           </p>
           <div className="space-y-2">
             {s.sectionOrder.map((sec, i) => (
-              <div key={sec.id} className="rounded-md border border-border bg-background">
+              <div key={sec.id} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
                 <ItemHeader
                   index={i}
                   title={sec.label}

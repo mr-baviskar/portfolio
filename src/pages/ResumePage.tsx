@@ -33,14 +33,14 @@ export function ResumePage() {
               href={resumePath}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:border-brand hover:text-brand"
+              className="flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:border-brand hover:text-brand"
             >
               <FileText className="h-4 w-4" /> open pdf
             </a>
             <a
               href={resumePath}
               download="Yash-Bavaskar-Resume.pdf"
-              className="flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 font-mono text-xs uppercase tracking-wider transition-opacity hover:opacity-90"
+              className="flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 font-mono text-xs uppercase tracking-wider transition-opacity hover:opacity-90"
             >
               <Download className="h-4 w-4" /> download
             </a>
@@ -51,7 +51,7 @@ export function ResumePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-8 overflow-hidden rounded-lg border border-border bg-card"
+          className="surface mt-8 overflow-hidden"
         >
           <object
             data={resumePath}
@@ -65,7 +65,7 @@ export function ResumePage() {
                 href={resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md bg-brand px-4 py-2 font-mono text-xs uppercase tracking-wider"
+                className="rounded-full bg-brand px-5 py-2 font-mono text-xs uppercase tracking-wider"
               >
                 open resume
               </a>

@@ -79,7 +79,7 @@ export function ExperienceEditor() {
                 </Button>
               </div>
               {c.positions.map((pos, pi) => (
-                <div key={pi} className="rounded-md border border-border bg-background p-3">
+                <div key={pi} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background p-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Field label="Title">
                       <TextInput value={pos.title} onChange={(e) => patchPosition(i, pi, { title: e.target.value })} />

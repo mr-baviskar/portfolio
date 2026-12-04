@@ -1,4 +1,5 @@
-import { AlertCircle, Loader2, Save } from "lucide-react";
+import { AlertCircle, Check, Loader2, Save } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/admin/ui";
 
 export function SaveBar({
@@ -18,15 +19,24 @@ export function SaveBar({
 }) {
   return (
     <div
-      className={
-        "z-20 mb-4 rounded-lg border border-border bg-background/90 backdrop-blur " +
-        (sticky ? "sticky top-0" : "")
-      }
+      className={cn(
+        "z-20 mb-4 overflow-hidden rounded-[var(--radius)] border bg-background/90 backdrop-blur",
+        error ? "border-destructive/40" : "border-border",
+        sticky ? "sticky top-0" : "",
+      )}
     >
       <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-        <span className="font-mono text-xs text-muted-foreground">
-          {dirty ? "● unsaved changes" : "✓ all changes saved"}
-        </span>
+        {dirty ? (
+          <span className="flex items-center gap-1.5 font-mono text-xs text-amber-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            unsaved changes
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <Check className="h-3.5 w-3.5 text-brand" />
+            all changes saved
+          </span>
+        )}
         <div className="flex gap-2">
           {onReset && dirty ? (
             <Button variant="ghost" onClick={onReset}>

@@ -114,8 +114,11 @@ export function Panel({
 }) {
   return (
     <section className={cn("surface", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <h2 className="font-grotesk text-base font-bold tracking-tight text-foreground">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+        <h2 className="flex items-center gap-2 font-grotesk text-base font-bold tracking-tight text-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+          {title}
+        </h2>
         {actions}
       </div>
       <div className="space-y-4 p-5">{children}</div>

@@ -27,6 +27,9 @@ export function Hero() {
     .join("")
     .toUpperCase();
 
+  // Distinct tool names drawn from the skills content — a Cloud/DevOps toolchain strip.
+  const tools = Array.from(new Set(content.skills.flatMap((c) => c.items.map((i) => i.name))));
+
   return (
     <section
       id="hero"
@@ -107,6 +110,26 @@ export function Hero() {
       <motion.div {...reveal(0.32)} className="mt-8">
         <SocialRow className="justify-center" />
       </motion.div>
+
+      {tools.length > 0 ? (
+        <motion.div {...reveal(0.4)} className="mt-12 w-full">
+          <p className="mono-label mb-3 text-muted-foreground/70">cloud toolchain</p>
+          <div className="marquee-mask relative w-full overflow-hidden">
+            <div className="animate-marquee flex w-max items-center gap-3">
+              {[...tools, ...tools].map((t, i) => (
+                <span
+                  key={`${t}-${i}`}
+                  aria-hidden={i >= tools.length}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 font-mono text-xs text-muted-foreground"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand/70" />
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      ) : null}
     </section>
   );
 }
