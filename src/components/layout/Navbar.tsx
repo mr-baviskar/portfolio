@@ -109,7 +109,8 @@ export function Navbar() {
             type="button"
             onClick={openSearch}
             aria-label="Search"
-            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            title="Search (⌘K)"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-brand hover:text-brand"
           >
             <Search className="h-4 w-4" />
           </button>
