@@ -22,6 +22,7 @@ export const defaultContent: ContentMap = {
       "Docker",
       "Kubernetes",
     ],
+    ogImage: "https://er-yashbaviskar.vercel.app/og-image.png",
   },
   profile: {
     name: "Yash Baviskar",

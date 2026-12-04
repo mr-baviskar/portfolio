@@ -14,8 +14,12 @@ export function ProjectCard({
   return (
     <article
       id={project.id}
-      className={cn("group surface card-hover relative flex h-full w-full flex-col overflow-hidden", className)}
+      className={cn(
+        "group surface card-hover relative flex h-full w-full flex-col overflow-hidden",
+        className,
+      )}
     >
+      {/* Preview / cover */}
       <Link
         to={`/projects/${project.id}`}
         aria-label={`${project.title} — view project`}
@@ -26,11 +30,10 @@ export function ProjectCard({
             src={project.imageSrc}
             alt={`${project.title} preview`}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
           />
         ) : (
           <span className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-background via-muted to-background">
-            {/* Decorative grid + glow for projects without a cover image */}
             <span
               className="absolute inset-0 opacity-40"
               style={{
@@ -45,20 +48,40 @@ export function ProjectCard({
             </span>
           </span>
         )}
+
+        {/* Dark gradient overlay for badge legibility */}
+        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-90" />
+
+        {/* Category badge (top-left) */}
+        {project.category ? (
+          <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-white/90 backdrop-blur-sm">
+            {project.category}
+          </span>
+        ) : null}
+
+        {/* Featured badge (top-right) */}
         {project.featured ? (
-          <span className="absolute right-3 top-3 rounded-full border border-brand/40 bg-background/85 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-brand backdrop-blur">
+          <span className="absolute right-3 top-3 rounded-full border border-brand/50 bg-brand/85 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-wider text-brand-foreground backdrop-blur">
             featured
           </span>
         ) : null}
+
+        {/* Title overlaid at the bottom of the preview */}
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          <h3 className="font-grotesk text-lg font-bold leading-tight text-white drop-shadow-sm">
+            {project.title}
+          </h3>
+        </div>
       </Link>
 
+      {/* Body */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-grotesk text-lg font-bold tracking-tight text-foreground">
-            <Link to={`/projects/${project.id}`} className="transition-colors hover:text-brand">
-              {project.title}
-            </Link>
-          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {project.tags.slice(0, 4).map((t) => (
+              <Tag key={t}>{t}</Tag>
+            ))}
+          </div>
           <div className="flex items-center gap-3 pt-0.5">
             {project.github ? (
               <a
@@ -84,20 +107,17 @@ export function ProjectCard({
             ) : null}
           </div>
         </div>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
           {project.description}
         </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {project.tags.slice(0, 5).map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
+
         <Link
           to={`/projects/${project.id}`}
           className="mt-auto inline-flex items-center gap-1.5 pt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
         >
           view details
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
     </article>
