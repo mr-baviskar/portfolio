@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ContentKey } from "../src/content/types";
+import type { ContentKey } from "../src/content/types.js";
 
 const HSL = /^\d{1,3}\s+\d{1,3}%\s+\d{1,3}%$/;
 

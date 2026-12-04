@@ -1,7 +1,7 @@
-import { pool, query } from "./db";
-import { runMigrations } from "./migrate";
-import { defaultContent } from "../src/content/defaultContent";
-import { CONTENT_KEYS } from "../src/content/types";
+import { pool, query } from "./db.js";
+import { runMigrations } from "./migrate.js";
+import { defaultContent } from "../src/content/defaultContent.js";
+import { CONTENT_KEYS } from "../src/content/types.js";
 
 /**
  * Seed any content keys that are not yet present. Existing rows are left

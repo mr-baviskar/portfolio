@@ -1,4 +1,4 @@
-import { query } from "./db";
+import { query } from "./db.js";
 
 /**
  * Lightweight database-backed rate limiter. Survives serverless cold starts

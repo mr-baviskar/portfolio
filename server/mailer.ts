@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { env } from "./env.js";
 
 export function isEmailConfigured(): boolean {
   return Boolean(env.resendApiKey && env.resendFrom);

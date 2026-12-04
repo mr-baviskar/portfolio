@@ -5,6 +5,9 @@ node_modules
 dist
 dist-ssr
 
+# vercel local project link / pulled env
+.vercel
+
 # local env / secrets
 .env
 .env.*

@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { pool, query } from "./db";
+import { pool, query } from "./db.js";
 
 /** Apply every .sql file in /migrations in lexical order (idempotent). */
 export async function runMigrations(): Promise<void> {

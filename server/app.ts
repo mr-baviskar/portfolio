@@ -7,9 +7,9 @@ import express, {
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import path from "node:path";
-import "./types";
-import { env } from "./env";
-import { clientIp, rateLimit } from "./rateLimit";
+import "./types.js";
+import { env } from "./env.js";
+import { clientIp, rateLimit } from "./rateLimit.js";
 import {
   attachOwner,
   clearSessionCookie,
@@ -17,9 +17,9 @@ import {
   requireOwner,
   setSessionCookie,
   verifyPassword,
-} from "./auth";
-import { getAllContent, getContent, isDbHealthy, query, setContent } from "./db";
-import { isEmailConfigured, sendContactEmail } from "./mailer";
+} from "./auth.js";
+import { getAllContent, getContent, isDbHealthy, query, setContent } from "./db.js";
+import { isEmailConfigured, sendContactEmail } from "./mailer.js";
 import {
   MAX_UPLOAD_BYTES,
   contentSchemas,
@@ -27,8 +27,8 @@ import {
   loginSchema,
   mediaSchema,
   sniffMime,
-} from "./validators";
-import { CONTENT_KEYS, type ContentKey } from "../src/content/types";
+} from "./validators.js";
+import { CONTENT_KEYS, type ContentKey } from "../src/content/types.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

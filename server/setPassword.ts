@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { pool, setAdminPasswordHash } from "./db";
+import { pool, setAdminPasswordHash } from "./db.js";
 
 /**
  * Sets (or rotates) the admin password in the database.

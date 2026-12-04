@@ -1,6 +1,6 @@
 import pg from "pg";
-import { env } from "./env";
-import type { ContentKey, ContentMap } from "../src/content/types";
+import { env } from "./env.js";
+import type { ContentKey, ContentMap } from "../src/content/types.js";
 
 const { Pool } = pg;
 

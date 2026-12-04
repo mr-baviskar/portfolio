@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createApp } from "../server/app";
+import { createApp } from "../server/app.js";
 
 // Single serverless entry point. `vercel.json` routes every /api/* request here,
 // preserving the path, so the shared Express router handles it unchanged.

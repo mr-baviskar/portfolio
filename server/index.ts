@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createApp } from "./app";
+import { createApp } from "./app.js";
 
 /**
  * Standalone production server: serves the built SPA (`dist/`) and the API on

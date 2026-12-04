@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import type { NextFunction, Request, Response } from "express";
-import { env } from "./env";
-import { getAdminPasswordHash } from "./db";
+import { env } from "./env.js";
+import { getAdminPasswordHash } from "./db.js";
 
 const COOKIE_NAME = "yb_session";
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
