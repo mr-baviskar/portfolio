@@ -159,24 +159,26 @@ export function Footer() {
               Open to cloud &amp; DevOps opportunities
             </p>
 
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="group mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-              aria-label="Back to top"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors group-hover:border-brand group-hover:text-brand">
-                <ArrowUp className="h-3.5 w-3.5" />
-              </span>
-              back to top
-            </button>
+            <div className="mt-6 flex flex-col items-start gap-3">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                aria-label="Back to top"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors group-hover:border-brand group-hover:text-brand">
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </span>
+                back to top
+              </button>
 
-            <Link
-              to="/admin"
-              className="mt-4 inline-block font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
-            >
-              admin →
-            </Link>
+              <Link
+                to="/admin"
+                className="font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+              >
+                admin →
+              </Link>
+            </div>
           </div>
         </motion.div>
 

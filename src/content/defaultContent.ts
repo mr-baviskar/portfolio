@@ -231,6 +231,6 @@ export const defaultContent: ContentMap = {
     email: "",
   },
   footer: {
-    note: "Designed & built by Yash Bavaskar.",
+    note: "Have a project in mind or want to discuss cloud infrastructure? I'd love to hear from you.",
   },
 };
