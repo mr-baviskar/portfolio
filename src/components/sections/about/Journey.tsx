@@ -8,21 +8,21 @@ export function Journey() {
   return (
     <div className="flex h-full flex-col">
       <p className="mono-label mb-4 shrink-0 text-muted-foreground">Journey</p>
-      <div className="flex flex-1 flex-col justify-between">
+      <div className="flex flex-1 flex-col">
         {journey.map((item, i) => {
           const isLast = i === journey.length - 1;
           return (
-            <div key={`${item.year}-${i}`} className="flex flex-1 items-stretch gap-3">
+            <div key={`${item.year}-${i}`} className="flex items-stretch gap-3">
               <div className="flex flex-col items-center pt-1">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand ring-4 ring-brand/15" />
                 {!isLast ? <span className="my-1 w-px flex-1 bg-border" /> : null}
               </div>
-              <div className={cn("flex-1", isLast ? "pb-1" : "pb-4")}>
+              <div className={cn("flex-1", isLast ? "pb-1" : "pb-5")}>
                 <p className="font-mono text-sm font-bold leading-none text-foreground">
                   {item.year}
                   {item.suffix ? <span className="ml-1.5 font-normal text-brand">{item.suffix}</span> : null}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
               </div>
             </div>
           );

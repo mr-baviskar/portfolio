@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/ui/Reveal";
 
 interface SectionHeaderProps {
-  /** Telemetry index, e.g. "02". */
+  /** Optional index label, e.g. "02". */
   index?: string;
   eyebrow?: string;
   title: string;
@@ -11,19 +11,18 @@ interface SectionHeaderProps {
   id?: string;
 }
 
-/** Numbered console section header with a rule line. */
+/** Clean section header: a small accent label above a large title. */
 export function SectionHeader({ index, eyebrow, title, note, className, id }: SectionHeaderProps) {
   return (
-    <Reveal className={cn("mb-8", className)}>
-      <div id={id} className="flex items-center gap-3">
+    <Reveal className={cn("mb-8 md:mb-10", className)}>
+      <div id={id} className="flex items-center gap-2.5">
         {index ? <span className="mono-label text-brand">{index}</span> : null}
-        <span className="h-px flex-1 bg-border" />
         {eyebrow ? <span className="mono-label text-muted-foreground">{eyebrow}</span> : null}
       </div>
-      <h2 className="mt-3 font-grotesk text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-        {title}
-      </h2>
-      {note ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{note}</p> : null}
+      <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{title}</h2>
+      {note ? (
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{note}</p>
+      ) : null}
     </Reveal>
   );
 }

@@ -5,14 +5,14 @@ import { SaveBar } from "@/admin/SaveBar";
 import { Button, Field, ItemHeader, Panel, Select, TextInput, moveItem } from "@/admin/ui";
 
 export function SkillsEditor() {
-  const { draft: categories, set, save, saving, dirty, reset } = useSectionDraft("skills");
+  const { draft: categories, set, save, saving, dirty, reset, error } = useSectionDraft("skills");
 
   const patchCategory = (i: number, p: Partial<SkillCategoryContent>) =>
     set((prev) => prev.map((c, j) => (j === i ? { ...c, ...p } : c)));
 
   return (
     <div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
 
       <div className="space-y-4">
         {categories.map((cat, i) => (

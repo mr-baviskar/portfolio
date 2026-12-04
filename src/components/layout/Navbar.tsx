@@ -5,7 +5,6 @@ import { Search } from "lucide-react";
 import { navItems } from "@/data/nav";
 import { useContent } from "@/content/ContentProvider";
 import { cn } from "@/lib/utils";
-import { ShuffleText } from "@/components/ui/ShuffleText";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 function Hamburger({ open }: { open: boolean }) {
@@ -66,23 +65,29 @@ export function Navbar() {
 
   const openSearch = () => window.dispatchEvent(new Event("open-command-palette"));
 
+  const isActive = (href: string) =>
+    href === "/" ? location.pathname === "/" : location.pathname.startsWith(href);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3">
       <div
         className={cn(
-          "mx-auto flex items-center justify-between transition-all duration-300",
+          "flex items-center justify-between gap-2 transition-all duration-300",
           scrolled
-            ? "mt-2 h-12 max-w-5xl rounded-lg border border-border bg-background/80 px-4 backdrop-blur-xl"
-            : "h-16 max-w-6xl border-b border-border/60 px-5 md:px-8",
+            ? "mt-3 h-12 w-full max-w-3xl rounded-full border border-border bg-background/80 px-3 shadow-[0_8px_30px_-18px_hsl(var(--foreground)/0.3)] backdrop-blur-xl"
+            : "mt-0 h-16 w-full max-w-6xl border-b border-transparent px-2",
         )}
       >
-        <Link to="/" className="flex items-center gap-2" aria-label={`${content.profile.name} — home`}>
+        <Link
+          to="/"
+          className="flex items-center gap-2 pl-2"
+          aria-label={`${content.profile.name} — home`}
+        >
           <span className="h-2 w-2 rounded-full bg-brand animate-pulse-ring" />
           <span className="font-grotesk text-lg font-bold tracking-tight text-foreground">
-            <ShuffleText>{content.profile.wordmark}</ShuffleText>
+            {content.profile.wordmark}
             <span className="text-brand">.</span>
           </span>
-          <span className="mono-label hidden text-muted-foreground sm:inline">@cloud</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
@@ -90,20 +95,25 @@ export function Navbar() {
             <button
               key={item.label}
               onClick={() => go(item.href)}
-              className="rounded px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(
+                "rounded-full px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors",
+                isActive(item.href)
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              )}
             >
-              <ShuffleText>{item.label}</ShuffleText>
+              {item.label}
             </button>
           ))}
           <button
             type="button"
             onClick={openSearch}
             aria-label="Search"
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
+            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             <Search className="h-4 w-4" />
           </button>
-          <ThemeToggle className="ml-1 h-8 w-8" />
+          <ThemeToggle className="h-9 w-9" />
         </nav>
 
         <button
@@ -111,7 +121,7 @@ export function Navbar() {
           onClick={() => setOpen((p) => !p)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="inline-flex h-9 w-9 items-center justify-center rounded text-foreground md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground md:hidden"
         >
           <Hamburger open={open} />
         </button>
@@ -120,11 +130,11 @@ export function Navbar() {
       <AnimatePresence>
         {open ? (
           <motion.nav
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "100dvh", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-            className="fixed inset-x-0 top-0 -z-10 flex flex-col justify-center gap-1 overflow-hidden bg-background px-6 pt-16 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 -z-10 flex flex-col justify-center gap-1 bg-background px-8 pt-16 md:hidden"
             aria-label="Mobile"
           >
             {navItems.map((item, i) => (
@@ -134,9 +144,12 @@ export function Navbar() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 + 0.1, duration: 0.3 }}
                 onClick={() => go(item.href)}
-                className="flex items-baseline gap-3 border-b border-border py-4 text-left font-grotesk text-3xl font-bold text-foreground"
+                className={cn(
+                  "flex items-baseline gap-3 border-b border-border py-4 text-left font-grotesk text-3xl font-bold",
+                  isActive(item.href) ? "text-brand" : "text-foreground",
+                )}
               >
-                <span className="mono-label text-brand">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mono-label text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                 {item.label}
               </motion.button>
             ))}
@@ -147,7 +160,7 @@ export function Navbar() {
                   setOpen(false);
                   setTimeout(openSearch, 120);
                 }}
-                className="inline-flex h-9 items-center gap-2 rounded border border-border px-3 font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 font-mono text-xs uppercase tracking-wider text-muted-foreground"
               >
                 <Search className="h-4 w-4" /> Search
               </button>

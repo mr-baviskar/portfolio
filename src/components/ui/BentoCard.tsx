@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 interface BentoCardProps {
   children: ReactNode;
   className?: string;
-  /** Optional telemetry label rendered in the top-left corner. */
+  /** Optional small label rendered in the top-right corner. */
   label?: string;
 }
 
 /**
- * Console panel with a cursor-proximity border glow. The glowing ring is a
+ * Soft card surface with a cursor-proximity border glow. The glowing ring is a
  * masked radial gradient so only the 1px edge lights up near the pointer.
  */
 export function BentoCard({ children, className, label }: BentoCardProps) {
@@ -30,15 +30,15 @@ export function BentoCard({ children, className, label }: BentoCardProps) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className={cn("group relative overflow-hidden rounded-lg border bg-card p-5", className)}
+      className={cn("surface group relative overflow-hidden p-5 md:p-6", className)}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-lg transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 rounded-[var(--radius)] transition-opacity duration-300"
         style={{
           opacity: pos.active ? 1 : 0,
           padding: 1,
-          background: `radial-gradient(200px circle at ${pos.x}px ${pos.y}px, hsl(var(--glow-color) / 0.85), transparent 62%)`,
+          background: `radial-gradient(220px circle at ${pos.x}px ${pos.y}px, hsl(var(--glow-color) / 0.8), transparent 60%)`,
           WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
           WebkitMaskComposite: "xor",
           maskComposite: "exclude",

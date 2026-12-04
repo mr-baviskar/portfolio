@@ -52,7 +52,7 @@ export function ProjectsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="filter by name or tag…"
             aria-label="Filter projects"
-            className="w-full max-w-xs rounded-md border border-border bg-card px-4 py-2.5 font-mono text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand"
+            className="w-full max-w-xs rounded-full border border-border bg-card px-5 py-2.5 font-mono text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand"
           />
         </div>
 
@@ -70,7 +70,7 @@ export function ProjectsPage() {
                     onFocus={() => setActiveId(p.id)}
                     onClick={() => setActiveId(p.id)}
                     className={
-                      "group flex w-full items-center justify-between rounded-md border px-4 py-3 text-left transition-colors " +
+                      "group flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors " +
                       (p.id === active?.id
                         ? "border-brand bg-card"
                         : "border-transparent hover:bg-muted/60")
@@ -96,12 +96,20 @@ export function ProjectsPage() {
                     transition={{ duration: 0.35 }}
                     className="w-[58%] min-w-0"
                   >
-                    <div className="overflow-hidden rounded-lg border border-border bg-card">
-                      <img
-                        src={active.imageSrc}
-                        alt={`${active.title} preview`}
-                        className="aspect-[16/9] w-full object-cover"
-                      />
+                    <div className="surface overflow-hidden">
+                      {active.imageSrc ? (
+                        <img
+                          src={active.imageSrc}
+                          alt={`${active.title} preview`}
+                          className="aspect-[16/9] w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex aspect-[16/9] w-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
+                          <span className="font-grotesk text-3xl font-bold text-muted-foreground/50">
+                            {active.title.slice(0, 2).toUpperCase() || "PR"}
+                          </span>
+                        </div>
+                      )}
                       <div className="p-6">
                         <div className="flex items-start justify-between gap-3">
                           <h2 className="font-grotesk text-2xl font-bold tracking-tight text-foreground">

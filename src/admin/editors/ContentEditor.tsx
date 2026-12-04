@@ -4,10 +4,10 @@ import { SaveBar } from "@/admin/SaveBar";
 import { Button, Field, ItemHeader, Panel, TextArea, TextInput, moveItem } from "@/admin/ui";
 
 function MetaSection() {
-  const { draft: m, set, save, saving, dirty, reset } = useSectionDraft("meta");
+  const { draft: m, set, save, saving, dirty, reset, error } = useSectionDraft("meta");
   return (
     <Panel title="Site metadata (SEO)">
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       <Field label="Site title">
         <TextInput value={m.siteTitle} onChange={(e) => set((d) => ({ ...d, siteTitle: e.target.value }))} />
       </Field>
@@ -39,10 +39,10 @@ function MetaSection() {
 }
 
 function ContactSection() {
-  const { draft: c, set, save, saving, dirty, reset } = useSectionDraft("contact");
+  const { draft: c, set, save, saving, dirty, reset, error } = useSectionDraft("contact");
   return (
     <Panel title="Contact section">
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       <Field label="Heading">
         <TextInput value={c.heading} onChange={(e) => set((d) => ({ ...d, heading: e.target.value }))} />
       </Field>
@@ -57,10 +57,10 @@ function ContactSection() {
 }
 
 function FooterSection() {
-  const { draft: f, set, save, saving, dirty, reset } = useSectionDraft("footer");
+  const { draft: f, set, save, saving, dirty, reset, error } = useSectionDraft("footer");
   return (
     <Panel title="Footer">
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       <Field label="Footer note">
         <TextInput value={f.note} onChange={(e) => set((d) => ({ ...d, note: e.target.value }))} />
       </Field>
@@ -69,7 +69,7 @@ function FooterSection() {
 }
 
 function PostsSection() {
-  const { draft: posts, set, save, saving, dirty, reset } = useSectionDraft("posts");
+  const { draft: posts, set, save, saving, dirty, reset, error } = useSectionDraft("posts");
   const patch = (i: number, p: Partial<PostContent>) =>
     set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
@@ -89,7 +89,7 @@ function PostsSection() {
         </Button>
       }
     >
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {posts.length === 0 ? (
         <p className="font-mono text-xs text-muted-foreground">no posts yet</p>
       ) : null}
@@ -121,7 +121,7 @@ function PostsSection() {
 }
 
 function EducationSection() {
-  const { draft: items, set, save, saving, dirty, reset } = useSectionDraft("education");
+  const { draft: items, set, save, saving, dirty, reset, error } = useSectionDraft("education");
   const patch = (i: number, p: Partial<EducationContent>) =>
     set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
@@ -133,7 +133,7 @@ function EducationSection() {
         </Button>
       }
     >
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {items.map((e, i) => (
         <div key={i} className="rounded-md border border-border bg-background">
           <ItemHeader
@@ -163,7 +163,7 @@ function EducationSection() {
 }
 
 function JourneySection() {
-  const { draft: items, set, save, saving, dirty, reset } = useSectionDraft("journey");
+  const { draft: items, set, save, saving, dirty, reset, error } = useSectionDraft("journey");
   const patch = (i: number, p: Partial<JourneyContent>) =>
     set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
@@ -178,7 +178,7 @@ function JourneySection() {
         </Button>
       }
     >
-      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {items.map((j, i) => (
         <div key={i} className="rounded-md border border-border bg-background">
           <ItemHeader

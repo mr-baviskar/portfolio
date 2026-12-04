@@ -8,8 +8,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-border bg-background/60">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-12 md:flex-row md:items-start md:justify-between">
+    <footer className="relative z-10 border-t border-border bg-card/40">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-14 md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
           <p className="font-grotesk text-lg font-bold tracking-tight">
             {content.profile.wordmark}

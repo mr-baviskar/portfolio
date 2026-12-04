@@ -40,14 +40,14 @@ export function Contact() {
   };
 
   const inputCls =
-    "w-full rounded-md border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand";
+    "w-full rounded-[calc(var(--radius)-2px)] border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand";
 
   return (
-    <section id="contact" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-20">
+    <section id="contact" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
       <SectionHeader index="05" eyebrow="contact" title={content.contact.heading} note={content.contact.blurb} />
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.4fr_0.6fr]">
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_0.6fr]">
+        <form onSubmit={onSubmit} className="surface space-y-4 p-6" noValidate>
           {/* Honeypot — hidden from humans, tempting to bots. */}
           <input
             type="text"
@@ -104,22 +104,20 @@ export function Contact() {
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-2 rounded-md bg-brand px-5 py-3 font-mono text-xs uppercase tracking-wider transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-mono text-xs uppercase tracking-wider transition-opacity hover:opacity-90 disabled:opacity-60"
           >
             <Send className="h-4 w-4" />
             {sending ? "sending…" : "send message"}
           </button>
-          {done ? (
-            <p className="font-mono text-xs text-brand">status: received · thank you</p>
-          ) : null}
+          {done ? <p className="font-mono text-xs text-brand">status: received · thank you</p> : null}
         </form>
 
         <div className="space-y-4">
-          <div className="rounded-lg border border-border bg-card p-5">
+          <div className="surface p-6">
             <p className="mono-label text-muted-foreground">direct</p>
             {content.profile.socials.map((s) => (
               <a
-                key={s.href}
+                key={`${s.label}-${s.href}`}
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -132,7 +130,7 @@ export function Contact() {
               </a>
             ))}
           </div>
-          <div className="rounded-lg border border-border bg-card p-5">
+          <div className="surface p-6">
             <p className="mono-label text-muted-foreground">availability</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-foreground">
               <span className="h-2 w-2 rounded-full bg-brand animate-pulse-ring" />

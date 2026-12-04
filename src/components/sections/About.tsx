@@ -9,12 +9,12 @@ export function About() {
   const { content } = useContent();
 
   return (
-    <section id="about" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-20">
-      <SectionHeader index="01" eyebrow="profile" title="About" note={content.profile.taglineLine2} />
+    <section id="about" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
+      <SectionHeader index="01" eyebrow="about" title="About me" note={content.profile.taglineLine2} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
-        <BentoCard label="readme.md" className="md:col-span-4">
-          <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <BentoCard label="bio" className="md:col-span-2">
+          <div className="space-y-4">
             {content.profile.bio.map((para, i) => (
               <p
                 key={i}
@@ -30,15 +30,16 @@ export function About() {
           </div>
         </BentoCard>
 
-        <BentoCard label="timeline" className="flex flex-col md:col-span-2 md:row-span-2">
+        <BentoCard label="journey" className="md:col-span-1">
           <Journey />
         </BentoCard>
+      </div>
 
-        <BentoCard label="education" className="md:col-span-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <BentoCard label="education">
           <Education />
         </BentoCard>
-
-        <BentoCard label="activity" className="md:col-span-2">
+        <BentoCard label="activity">
           <GitHubCommits />
         </BentoCard>
       </div>

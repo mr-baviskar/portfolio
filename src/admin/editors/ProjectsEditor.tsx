@@ -24,14 +24,14 @@ function parseCsv(value: string) {
 }
 
 export function ProjectsEditor() {
-  const { draft: projects, set, save, saving, dirty, reset } = useSectionDraft("projects");
+  const { draft: projects, set, save, saving, dirty, reset, error } = useSectionDraft("projects");
 
   const patch = (i: number, p: Partial<ProjectContent>) =>
     set((prev) => prev.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   return (
     <div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
 
       <div className="space-y-4">
         {projects.map((p, i) => (

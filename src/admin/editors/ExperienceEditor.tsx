@@ -12,7 +12,7 @@ const emptyPosition = (): ExperiencePosition => ({
 });
 
 export function ExperienceEditor() {
-  const { draft: companies, set, save, saving, dirty, reset } = useSectionDraft("experience");
+  const { draft: companies, set, save, saving, dirty, reset, error } = useSectionDraft("experience");
 
   const patchCompany = (i: number, p: Partial<ExperienceContent>) =>
     set((prev) => prev.map((c, j) => (j === i ? { ...c, ...p } : c)));
@@ -26,7 +26,7 @@ export function ExperienceEditor() {
 
   return (
     <div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
 
       <div className="space-y-4">
         {companies.map((c, i) => (

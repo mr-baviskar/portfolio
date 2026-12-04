@@ -21,7 +21,7 @@ function CompanyCard({ company }: { company: ExperienceContent }) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
+    <div className="surface overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((p) => !p)}
@@ -29,15 +29,15 @@ function CompanyCard({ company }: { company: ExperienceContent }) {
         aria-expanded={open}
       >
         <div className="flex items-center gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-grotesk text-sm font-bold text-foreground">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-secondary font-grotesk text-sm font-bold text-foreground">
             {initials(company.company)}
           </span>
-          <div>
+          <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 font-grotesk text-lg font-bold tracking-tight text-foreground">
               {company.company}
               {company.current ? (
-                <span className="mono-label rounded border border-brand/40 bg-brand/10 px-1.5 py-0.5 text-brand">
-                  active
+                <span className="mono-label rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-brand">
+                  present
                 </span>
               ) : null}
             </p>
@@ -60,9 +60,10 @@ function CompanyCard({ company }: { company: ExperienceContent }) {
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             className="overflow-hidden"
           >
-            <div className="space-y-5 border-t border-border p-5">
+            <div className="space-y-6 border-t border-border p-5">
               {company.positions.map((pos, i) => (
-                <div key={`${pos.title}-${i}`}>
+                <div key={`${pos.title}-${i}`} className="relative pl-5">
+                  <span className="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-brand" aria-hidden />
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <p className="text-base font-semibold text-foreground">{pos.title}</p>
                     <p className="font-mono text-xs text-muted-foreground">
@@ -92,7 +93,7 @@ export function Experience() {
   const { content } = useContent();
 
   return (
-    <section id="experience" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-20">
+    <section id="experience" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-24">
       <SectionHeader index="02" eyebrow="career" title="Experience" />
       <div className="space-y-4">
         {content.experience.map((c) => (

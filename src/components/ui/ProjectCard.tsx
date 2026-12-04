@@ -14,21 +14,31 @@ export function ProjectCard({
     <article
       id={project.id}
       className={cn(
-        "group flex w-[80vw] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-brand sm:w-[360px]",
+        "group surface card-hover flex h-full w-full flex-col overflow-hidden",
         className,
       )}
     >
       <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-secondary">
-        <img
-          src={project.imageSrc}
-          alt={`${project.title} preview`}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+        {project.imageSrc ? (
+          <img
+            src={project.imageSrc}
+            alt={`${project.title} preview`}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
+            <span className="font-grotesk text-2xl font-bold text-muted-foreground/50">
+              {project.title.slice(0, 2).toUpperCase() || "PR"}
+            </span>
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-grotesk text-lg font-bold tracking-tight text-foreground">{project.title}</h3>
+          <h3 className="font-grotesk text-lg font-bold tracking-tight text-foreground">
+            {project.title}
+          </h3>
           <div className="flex items-center gap-3 pt-0.5">
             {project.github ? (
               <a
@@ -55,7 +65,7 @@ export function ProjectCard({
           </div>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
           {project.tags.slice(0, 5).map((t) => (
             <Tag key={t}>{t}</Tag>
           ))}

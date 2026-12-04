@@ -20,7 +20,7 @@ export function BlogsPage() {
         <h1 className="mt-2 font-grotesk text-4xl font-bold tracking-tight text-foreground md:text-5xl">Blogs</h1>
 
         {posts.length === 0 ? (
-          <div className="mt-10 rounded-lg border border-border bg-card p-8">
+          <div className="surface mt-10 p-8">
             <p className="font-grotesk text-lg font-bold text-foreground">No posts yet.</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               I'm documenting my cloud &amp; DevOps journey here soon. In the meantime, you can find my
@@ -40,7 +40,7 @@ export function BlogsPage() {
                     {...(post.url
                       ? { href: post.url, target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="group block rounded-lg border border-border bg-card p-6 transition-colors hover:border-brand"
+                    className="group surface card-hover block p-6"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="mono-label text-muted-foreground">{post.date}</p>

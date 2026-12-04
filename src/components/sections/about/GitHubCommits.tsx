@@ -41,12 +41,12 @@ export function GitHubCommits() {
         <span className="text-xs text-muted-foreground">commits · last {months.length} months</span>
         <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover/gh:-translate-y-0.5 group-hover/gh:translate-x-0.5" />
       </a>
-      <div className="mt-auto flex items-end gap-1.5 pt-4" aria-hidden>
+      <div className="mt-auto flex items-end gap-1.5 pt-5" aria-hidden>
         {months.map((m) => (
           <div key={m.from} className="flex flex-1 flex-col items-center gap-1">
             <div className="flex h-12 w-full items-end">
               <div
-                className="w-full rounded-sm bg-brand/80"
+                className="w-full rounded-full bg-brand/85"
                 style={{ height: `${Math.max(6, (m.value / max) * 100)}%` }}
               />
             </div>

@@ -60,14 +60,14 @@ function hexToTriple(hex: string): string {
 }
 
 export function SettingsEditor() {
-  const { draft: s, set, save, saving, dirty, reset } = useSectionDraft("settings");
+  const { draft: s, set, save, saving, dirty, reset, error } = useSectionDraft("settings");
 
   const patchSection = (i: number, p: Partial<(typeof s.sectionOrder)[number]>) =>
     set((d) => ({ ...d, sectionOrder: d.sectionOrder.map((x, j) => (j === i ? { ...x, ...p } : x)) }));
 
   return (
     <div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
 
       <div className="space-y-4">
         <Panel title="Appearance">

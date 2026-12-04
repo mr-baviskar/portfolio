@@ -4,11 +4,11 @@ import { MediaUploader } from "@/admin/MediaUploader";
 import { Button, Field, Panel, TextArea, TextInput } from "@/admin/ui";
 
 export function ProfileEditor() {
-  const { draft: p, set, save, saving, dirty, reset } = useSectionDraft("profile");
+  const { draft: p, set, save, saving, dirty, reset, error } = useSectionDraft("profile");
 
   return (
     <div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
 
       <div className="space-y-4">
         <Panel title="Identity">

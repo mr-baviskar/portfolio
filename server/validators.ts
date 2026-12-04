@@ -1,8 +1,6 @@
 import { z } from "zod";
 import type { ContentKey } from "../src/content/types.js";
 
-const HSL = /^\d{1,3}\s+\d{1,3}%\s+\d{1,3}%$/;
-
 /** A relative path (/foo) or an absolute http(s) URL. */
 const urlOrPath = z
   .string()
@@ -23,14 +21,20 @@ const email = z
   .max(200)
   .refine((v) => v === "" || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), "Invalid email address");
 
+/*
+ * Content schemas are intentionally permissive: every text field is optional
+ * and only length-limited. The admin dashboard prunes blank rows before saving,
+ * so the goal here is to never reject a legitimate edit — the owner should be
+ * able to add and customise content freely without hitting validation errors.
+ */
 const socialLink = z.object({
-  label: z.string().trim().min(1).max(40),
-  href: z.string().trim().min(1).max(500),
+  label: z.string().trim().max(40),
+  href: z.string().trim().max(500),
 });
 
 const profileSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  wordmark: z.string().trim().min(1).max(40),
+  name: z.string().trim().max(120),
+  wordmark: z.string().trim().max(40),
   roles: z.string().trim().max(160),
   taglineLine1: z.string().trim().max(200),
   taglineLine2: z.string().trim().max(200),
@@ -43,7 +47,7 @@ const profileSchema = z.object({
 });
 
 const metaSchema = z.object({
-  siteTitle: z.string().trim().min(1).max(200),
+  siteTitle: z.string().trim().max(200),
   siteDescription: z.string().trim().max(400),
   keywords: z.array(z.string().trim().max(60)).max(30),
   ogImage: urlOrPath.optional(),
@@ -51,10 +55,16 @@ const metaSchema = z.object({
 
 const settingsSchema = z.object({
   defaultTheme: z.enum(["dark", "light", "system"]),
-  accent: z.string().trim().regex(HSL, "Expected an HSL triple e.g. 153 46% 49%"),
-  glow: z.string().trim().regex(HSL, "Expected an HSL triple e.g. 153 46% 55%"),
+  accent: z.string().trim().max(40),
+  glow: z.string().trim().max(40),
   sectionOrder: z
-    .array(z.object({ id: z.string().trim().min(1).max(40), label: z.string().trim().min(1).max(60), visible: z.boolean() }))
+    .array(
+      z.object({
+        id: z.string().trim().max(40),
+        label: z.string().trim().max(60),
+        visible: z.boolean(),
+      }),
+    )
     .max(20),
   footerNote: z.string().trim().max(200),
 });
@@ -62,15 +72,15 @@ const settingsSchema = z.object({
 const experienceSchema = z
   .array(
     z.object({
-      id: z.string().trim().min(1).max(60),
-      company: z.string().trim().min(1).max(160),
+      id: z.string().trim().max(60),
+      company: z.string().trim().max(160),
       location: z.string().trim().max(160),
       website: optionalHttpUrl,
       current: z.boolean().optional(),
       positions: z
         .array(
           z.object({
-            title: z.string().trim().min(1).max(160),
+            title: z.string().trim().max(160),
             period: z.string().trim().max(120),
             type: z.string().trim().max(80),
             description: z.string().trim().max(2000),
@@ -85,8 +95,8 @@ const experienceSchema = z
 const projectsSchema = z
   .array(
     z.object({
-      id: z.string().trim().min(1).max(60),
-      title: z.string().trim().min(1).max(160),
+      id: z.string().trim().max(60),
+      title: z.string().trim().max(160),
       description: z.string().trim().max(600),
       longDescription: z.string().trim().max(3000),
       imageSrc: urlOrPath,
@@ -101,9 +111,9 @@ const projectsSchema = z
 const skillsSchema = z
   .array(
     z.object({
-      label: z.string().trim().min(1).max(80),
+      label: z.string().trim().max(80),
       items: z
-        .array(z.object({ name: z.string().trim().min(1).max(80), icon: z.string().trim().max(40) }))
+        .array(z.object({ name: z.string().trim().max(80), icon: z.string().trim().max(40) }))
         .max(40),
     }),
   )
@@ -112,7 +122,7 @@ const skillsSchema = z
 const educationSchema = z
   .array(
     z.object({
-      institution: z.string().trim().min(1).max(200),
+      institution: z.string().trim().max(200),
       detail: z.string().trim().max(120),
       years: z.string().trim().max(60),
     }),
@@ -122,7 +132,7 @@ const educationSchema = z
 const journeySchema = z
   .array(
     z.object({
-      year: z.string().trim().min(1).max(40),
+      year: z.string().trim().max(40),
       suffix: z.string().trim().max(40).optional(),
       description: z.string().trim().max(1000),
     }),
@@ -132,8 +142,8 @@ const journeySchema = z
 const postsSchema = z
   .array(
     z.object({
-      id: z.string().trim().min(1).max(80),
-      title: z.string().trim().min(1).max(200),
+      id: z.string().trim().max(80),
+      title: z.string().trim().max(200),
       excerpt: z.string().trim().max(600),
       date: z.string().trim().max(40),
       url: optionalHttpUrl,

@@ -28,7 +28,7 @@ export function Field({
 }
 
 const inputBase =
-  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand disabled:opacity-50";
+  "w-full rounded-[calc(var(--radius)-2px)] border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand disabled:opacity-50";
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputBase, className)} />;
@@ -93,7 +93,7 @@ export function Button({
     <button
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors disabled:opacity-50",
         styles[variant],
         className,
       )}
@@ -113,7 +113,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-lg border border-border bg-card", className)}>
+    <section className={cn("surface", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
         <h2 className="font-grotesk text-base font-bold tracking-tight text-foreground">{title}</h2>
         {actions}
