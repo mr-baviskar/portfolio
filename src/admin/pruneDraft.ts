@@ -33,14 +33,23 @@ export function pruneDraft<K extends ContentKey>(key: K, value: ContentMap[K]): 
       return v as ContentMap[K];
     }
     case "projects": {
-      const v = (value as ContentMap["projects"]).filter(
-        (p) =>
-          has(p.title) ||
-          has(p.description) ||
-          has(p.longDescription) ||
-          has(p.imageSrc) ||
-          p.tags.length > 0,
-      );
+      const v = (value as ContentMap["projects"])
+        .map((p) => ({
+          ...p,
+          tags: p.tags.filter(has),
+          detailTags: p.detailTags?.filter(has),
+          features: p.features?.filter(has),
+          futureImprovements: p.futureImprovements?.filter(has),
+          screenshots: p.screenshots?.filter(has),
+        }))
+        .filter(
+          (p) =>
+            has(p.title) ||
+            has(p.description) ||
+            has(p.longDescription) ||
+            has(p.imageSrc) ||
+            p.tags.length > 0,
+        );
       return v as ContentMap[K];
     }
     case "skills": {
@@ -60,9 +69,9 @@ export function pruneDraft<K extends ContentKey>(key: K, value: ContentMap[K]): 
       return v as ContentMap[K];
     }
     case "posts": {
-      const v = (value as ContentMap["posts"]).filter(
-        (p) => has(p.title) || has(p.excerpt) || has(p.url),
-      );
+      const v = (value as ContentMap["posts"])
+        .map((p) => ({ ...p, tags: p.tags?.filter(has) }))
+        .filter((p) => has(p.title) || has(p.excerpt) || has(p.url) || has(p.body));
       return v as ContentMap[K];
     }
     default:

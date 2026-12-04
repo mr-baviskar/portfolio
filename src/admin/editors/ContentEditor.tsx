@@ -1,7 +1,27 @@
 import type { EducationContent, JourneyContent, PostContent } from "@/content/types";
 import { useSectionDraft } from "@/admin/useSectionDraft";
 import { SaveBar } from "@/admin/SaveBar";
-import { Button, Field, ItemHeader, Panel, TextArea, TextInput, moveItem } from "@/admin/ui";
+import { MediaUploader } from "@/admin/MediaUploader";
+import { Button, Field, ItemHeader, Panel, TextArea, TextInput, Toggle, moveItem } from "@/admin/ui";
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function csv(list?: string[]) {
+  return (list ?? []).join(", ");
+}
+
+function parseCsv(value: string) {
+  return value
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
 
 function MetaSection() {
   const { draft: m, set, save, saving, dirty, reset, error } = useSectionDraft("meta");
@@ -81,7 +101,14 @@ function PostsSection() {
           onClick={() =>
             set((prev) => [
               ...prev,
-              { id: `post-${Date.now().toString(36)}`, title: "", excerpt: "", date: "" },
+              {
+                id: `post-${Date.now().toString(36)}`,
+                title: "",
+                excerpt: "",
+                date: "",
+                tags: [],
+                featured: false,
+              },
             ])
           }
         >
@@ -91,28 +118,83 @@ function PostsSection() {
     >
       <SaveBar sticky={false} dirty={dirty} saving={saving} onSave={save} onReset={reset} error={error} />
       {posts.length === 0 ? (
-        <p className="font-mono text-xs text-muted-foreground">no posts yet</p>
+        <p className="font-mono text-xs text-muted-foreground">
+          no posts yet — add one to publish it to /blogs
+        </p>
       ) : null}
       {posts.map((post, i) => (
-        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background p-3">
-          <div className="mb-3 flex justify-end">
-            <Button variant="danger" onClick={() => set((prev) => prev.filter((_, j) => j !== i))}>
-              remove
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Title">
-              <TextInput value={post.title} onChange={(e) => patch(i, { title: e.target.value })} />
-            </Field>
-            <Field label="Date" hint="Free text, e.g. 2026-01-15">
-              <TextInput value={post.date} onChange={(e) => patch(i, { date: e.target.value })} />
-            </Field>
-            <Field label="Link URL" className="sm:col-span-2">
-              <TextInput value={post.url ?? ""} onChange={(e) => patch(i, { url: e.target.value })} />
-            </Field>
-            <Field label="Excerpt" className="sm:col-span-2">
+        <div key={i} className="rounded-[calc(var(--radius)-2px)] border border-border bg-background">
+          <ItemHeader
+            index={i}
+            title={post.title || "post"}
+            canUp={i > 0}
+            canDown={i < posts.length - 1}
+            onUp={() => set((prev) => moveItem(prev, i, i - 1))}
+            onDown={() => set((prev) => moveItem(prev, i, i + 1))}
+            onRemove={() => set((prev) => prev.filter((_, j) => j !== i))}
+          />
+          <div className="space-y-3 p-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Title">
+                <TextInput
+                  value={post.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    const keepId = post.id === slugify(post.title);
+                    patch(i, keepId ? { title, id: slugify(title) || post.id } : { title });
+                  }}
+                />
+              </Field>
+              <Field label="Slug / id" hint="Used in the /blogs/:slug URL">
+                <TextInput value={post.id} onChange={(e) => patch(i, { id: e.target.value })} />
+              </Field>
+              <Field label="Date" hint="Free text, e.g. 2026-01-15">
+                <TextInput value={post.date} onChange={(e) => patch(i, { date: e.target.value })} />
+              </Field>
+              <Field label="Category" hint="Optional, e.g. AWS">
+                <TextInput
+                  value={post.category ?? ""}
+                  onChange={(e) => patch(i, { category: e.target.value })}
+                />
+              </Field>
+              <Field label="Tags" hint="Comma separated">
+                <TextInput value={csv(post.tags)} onChange={(e) => patch(i, { tags: parseCsv(e.target.value) })} />
+              </Field>
+              <Field label="Reading time" hint="Minutes — optional override">
+                <TextInput
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={post.readingMinutes ?? ""}
+                  onChange={(e) =>
+                    patch(i, {
+                      readingMinutes: e.target.value ? Number(e.target.value) : undefined,
+                    })
+                  }
+                />
+              </Field>
+              <Field label="External link" hint="Optional — for posts hosted elsewhere">
+                <TextInput value={post.url ?? ""} onChange={(e) => patch(i, { url: e.target.value })} />
+              </Field>
+            </div>
+            <Field label="Excerpt">
               <TextArea value={post.excerpt} onChange={(e) => patch(i, { excerpt: e.target.value })} />
             </Field>
+            <Field label="Body" hint="Markdown — headings, lists, code fences, links, bold/italic">
+              <TextArea
+                value={post.body ?? ""}
+                onChange={(e) => patch(i, { body: e.target.value })}
+                className="min-h-[220px] font-mono text-xs"
+              />
+            </Field>
+            <Field label="Cover image">
+              <MediaUploader value={post.cover ?? ""} onChange={(url) => patch(i, { cover: url })} />
+            </Field>
+            <Toggle
+              checked={Boolean(post.featured)}
+              onChange={(v) => patch(i, { featured: v })}
+              label="feature on blog index"
+            />
           </div>
         </div>
       ))}

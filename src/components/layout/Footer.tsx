@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { navItems } from "@/data/nav";
+import { navItems, secondaryNavItems } from "@/data/nav";
 import { useContent } from "@/content/ContentProvider";
 import { SocialRow } from "@/components/ui/SocialRow";
 
@@ -20,7 +20,7 @@ export function Footer() {
         </div>
 
         <nav className="flex flex-col gap-2" aria-label="Footer">
-          {navItems.map((item) => (
+          {[...navItems, ...secondaryNavItems].map((item) => (
             <Link
               key={item.label}
               to={item.href.startsWith("/#") ? "/" : item.href}

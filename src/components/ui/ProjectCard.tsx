@@ -1,4 +1,5 @@
-import { ArrowUpRight, Github } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import type { ProjectContent } from "@/content/types";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
@@ -13,12 +14,13 @@ export function ProjectCard({
   return (
     <article
       id={project.id}
-      className={cn(
-        "group surface card-hover flex h-full w-full flex-col overflow-hidden",
-        className,
-      )}
+      className={cn("group surface card-hover flex h-full w-full flex-col overflow-hidden", className)}
     >
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-secondary">
+      <Link
+        to={`/projects/${project.id}`}
+        aria-label={`${project.title} — view project`}
+        className="relative block aspect-[16/10] overflow-hidden border-b border-border bg-secondary"
+      >
         {project.imageSrc ? (
           <img
             src={project.imageSrc}
@@ -27,17 +29,25 @@ export function ProjectCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
+          <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
             <span className="font-grotesk text-2xl font-bold text-muted-foreground/50">
               {project.title.slice(0, 2).toUpperCase() || "PR"}
             </span>
-          </div>
+          </span>
         )}
-      </div>
+        {project.featured ? (
+          <span className="absolute right-3 top-3 rounded-full border border-brand/40 bg-background/85 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wider text-brand backdrop-blur">
+            featured
+          </span>
+        ) : null}
+      </Link>
+
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-grotesk text-lg font-bold tracking-tight text-foreground">
-            {project.title}
+            <Link to={`/projects/${project.id}`} className="transition-colors hover:text-brand">
+              {project.title}
+            </Link>
           </h3>
           <div className="flex items-center gap-3 pt-0.5">
             {project.github ? (
@@ -64,12 +74,21 @@ export function ProjectCard({
             ) : null}
           </div>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-        <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {project.tags.slice(0, 5).map((t) => (
             <Tag key={t}>{t}</Tag>
           ))}
         </div>
+        <Link
+          to={`/projects/${project.id}`}
+          className="mt-auto flex items-center gap-1.5 pt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
+        >
+          view details
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        </Link>
       </div>
     </article>
   );

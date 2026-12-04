@@ -78,6 +78,22 @@ export interface ProjectContent {
   detailTags?: string[];
   live?: string;
   github?: string;
+  /** Free-form grouping used by the projects filter (e.g. "Cloud", "DevOps"). */
+  category?: string;
+  /** Highlights the project in the featured section on the listing page. */
+  featured?: boolean;
+  /** Short meta shown on the detail hero, e.g. "2025". */
+  year?: string;
+  /** Owner's role on the project, e.g. "Solo · Infrastructure". */
+  role?: string;
+  /** Detail-page narrative sections — rendered only when provided. */
+  problem?: string;
+  solution?: string;
+  architecture?: string;
+  features?: string[];
+  futureImprovements?: string[];
+  /** Additional screenshots (beyond imageSrc) for the detail gallery. */
+  screenshots?: string[];
 }
 
 export interface SkillItem {
@@ -104,12 +120,24 @@ export interface JourneyContent {
 }
 
 export interface PostContent {
+  /** Also used as the URL slug at /blogs/:id. */
   id: string;
   title: string;
   excerpt: string;
   date: string;
+  /** Optional external link — used when a post lives off-site and has no body. */
   url?: string;
+  /** Markdown body rendered on the post page. */
   body?: string;
+  /** Cover image (absolute URL, /path, or uploaded media URL). */
+  cover?: string;
+  /** Grouping used by the blog filter, e.g. "AWS", "Docker". */
+  category?: string;
+  tags?: string[];
+  /** Pins the post to the featured slot on the blog index. */
+  featured?: boolean;
+  /** Optional manual override; otherwise reading time is derived from the body. */
+  readingMinutes?: number;
 }
 
 export interface ContactContent {

@@ -20,6 +20,7 @@ import {
 } from "./auth.js";
 import { getAllContent, getContent, isDbHealthy, query, setContent } from "./db.js";
 import { isEmailConfigured, sendContactEmail } from "./mailer.js";
+import { robotsHandler, sitemapHandler } from "./seo.js";
 import {
   MAX_UPLOAD_BYTES,
   contentSchemas,
@@ -87,6 +88,11 @@ export function createRouter(): Router {
     const db = await isDbHealthy();
     res.status(db ? 200 : 503).json({ ok: db, db });
   });
+
+  // SEO endpoints are served here so they work when the router is mounted at
+  // /api (Vercel function) — vercel.json rewrites /sitemap.xml & /robots.txt.
+  router.get("/sitemap.xml", sitemapHandler);
+  router.get("/robots.txt", robotsHandler);
 
   router.get("/content", async (_req, res, next) => {
     try {
@@ -274,6 +280,10 @@ export function createApp(opts: CreateAppOptions = {}) {
   app.disable("x-powered-by");
 
   app.use("/api", createRouter());
+
+  // Root-level SEO files for self-hosted / standalone deployments.
+  app.get("/sitemap.xml", sitemapHandler);
+  app.get("/robots.txt", robotsHandler);
 
   if (opts.siteDir) {
     // `redirect: false` keeps a directory from shadowing a same-named SPA

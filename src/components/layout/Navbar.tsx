@@ -90,7 +90,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {navItems.map((item) => (
             <button
               key={item.label}
@@ -121,7 +121,7 @@ export function Navbar() {
           onClick={() => setOpen((p) => !p)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground lg:hidden"
         >
           <Hamburger open={open} />
         </button>
@@ -134,7 +134,7 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 -z-10 flex flex-col justify-center gap-1 bg-background px-8 pt-16 md:hidden"
+            className="fixed inset-0 -z-10 flex flex-col justify-center gap-1 overflow-y-auto bg-background px-8 pt-16 lg:hidden"
             aria-label="Mobile"
           >
             {navItems.map((item, i) => (

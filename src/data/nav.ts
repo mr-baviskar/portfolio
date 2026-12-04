@@ -5,8 +5,13 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Experience", href: "/experience" },
+  { label: "Skills", href: "/skills" },
   { label: "Projects", href: "/projects" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "Resume", href: "/resume" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Blog", href: "/blogs" },
+  { label: "Contact", href: "/contact" },
 ];
+
+/** Secondary destinations surfaced in the footer and command palette. */
+export const secondaryNavItems: NavItem[] = [{ label: "Resume", href: "/resume" }];

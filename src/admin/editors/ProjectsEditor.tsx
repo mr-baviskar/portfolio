@@ -2,7 +2,7 @@ import type { ProjectContent } from "@/content/types";
 import { useSectionDraft } from "@/admin/useSectionDraft";
 import { SaveBar } from "@/admin/SaveBar";
 import { MediaUploader } from "@/admin/MediaUploader";
-import { Button, Field, ItemHeader, Panel, TextArea, TextInput, moveItem } from "@/admin/ui";
+import { Button, Field, ItemHeader, Panel, TextArea, TextInput, Toggle, moveItem } from "@/admin/ui";
 
 function slugify(title: string) {
   return title
@@ -93,9 +93,97 @@ export function ProjectsEditor() {
               <Field label="Live demo URL">
                 <TextInput value={p.live ?? ""} onChange={(e) => patch(i, { live: e.target.value })} />
               </Field>
+              <Field label="Category" hint="Groups the project on the listing filter">
+                <TextInput
+                  value={p.category ?? ""}
+                  onChange={(e) => patch(i, { category: e.target.value })}
+                />
+              </Field>
+              <Field label="Year" hint="Optional, shown on the detail hero">
+                <TextInput value={p.year ?? ""} onChange={(e) => patch(i, { year: e.target.value })} />
+              </Field>
+              <Field label="Role" hint="Optional, e.g. Solo · Infrastructure">
+                <TextInput value={p.role ?? ""} onChange={(e) => patch(i, { role: e.target.value })} />
+              </Field>
+              <div className="flex items-end pb-2">
+                <Toggle
+                  checked={Boolean(p.featured)}
+                  onChange={(v) => patch(i, { featured: v })}
+                  label="feature this project"
+                />
+              </div>
             </div>
-            <Field label="Screenshot">
+            <Field label="Screenshot (cover)">
               <MediaUploader value={p.imageSrc} onChange={(url) => patch(i, { imageSrc: url })} />
+            </Field>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Problem" hint="Optional — detail page section">
+                <TextArea value={p.problem ?? ""} onChange={(e) => patch(i, { problem: e.target.value })} />
+              </Field>
+              <Field label="Solution" hint="Optional — detail page section">
+                <TextArea value={p.solution ?? ""} onChange={(e) => patch(i, { solution: e.target.value })} />
+              </Field>
+            </div>
+            <Field label="Architecture" hint="Optional — markdown/text, shown on the detail page">
+              <TextArea
+                value={p.architecture ?? ""}
+                onChange={(e) => patch(i, { architecture: e.target.value })}
+              />
+            </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Features" hint="One per line">
+                <TextArea
+                  value={(p.features ?? []).join("\n")}
+                  onChange={(e) =>
+                    patch(i, { features: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })
+                  }
+                />
+              </Field>
+              <Field label="Future improvements" hint="One per line">
+                <TextArea
+                  value={(p.futureImprovements ?? []).join("\n")}
+                  onChange={(e) =>
+                    patch(i, {
+                      futureImprovements: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                    })
+                  }
+                />
+              </Field>
+            </div>
+
+            <Field label="Gallery screenshots" hint="Additional images for the detail page">
+              <div className="space-y-2">
+                {(p.screenshots ?? []).map((shot, si) => (
+                  <div key={si} className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <MediaUploader
+                        value={shot}
+                        onChange={(url) =>
+                          patch(i, {
+                            screenshots: (p.screenshots ?? []).map((s, sj) => (sj === si ? url : s)),
+                          })
+                        }
+                      />
+                    </div>
+                    <Button
+                      variant="danger"
+                      aria-label="Remove screenshot"
+                      onClick={() =>
+                        patch(i, { screenshots: (p.screenshots ?? []).filter((_, sj) => sj !== si) })
+                      }
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  variant="ghost"
+                  onClick={() => patch(i, { screenshots: [...(p.screenshots ?? []), ""] })}
+                >
+                  add screenshot
+                </Button>
+              </div>
             </Field>
           </Panel>
         ))}

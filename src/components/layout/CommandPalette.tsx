@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
-import { navItems } from "@/data/nav";
+import { navItems, secondaryNavItems } from "@/data/nav";
 import { useContent } from "@/content/ContentProvider";
+import { cn } from "@/lib/utils";
 
 interface Item {
   label: string;
@@ -14,8 +15,10 @@ interface Item {
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const { content } = useContent();
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -39,14 +42,29 @@ export function CommandPalette() {
   }, [open]);
 
   const items = useMemo<Item[]>(() => {
-    const pages = navItems.map((n) => ({ ...n, kind: "page" }));
-    const projects = content.projects.map((p) => ({ label: p.title, href: "/projects", kind: "project" }));
-    const all = [...pages, ...projects];
+    const pages = [...navItems, ...secondaryNavItems].map((n) => ({ ...n, kind: "page" }));
+    const projects = content.projects.map((p) => ({
+      label: p.title,
+      href: `/projects/${p.id}`,
+      kind: "project",
+    }));
+    const posts = content.posts.map((p) => ({
+      label: p.title,
+      href: `/blogs/${p.id}`,
+      kind: "post",
+    }));
+    const all = [...pages, ...projects, ...posts];
     const q = query.trim().toLowerCase();
     return q ? all.filter((i) => i.label.toLowerCase().includes(q)) : all;
-  }, [query, content.projects]);
+  }, [query, content.projects, content.posts]);
 
-  const select = (item: Item) => {
+  // Keep the highlight valid as the filtered list changes.
+  useEffect(() => {
+    setActive((a) => (items.length === 0 ? 0 : Math.min(a, items.length - 1)));
+  }, [items.length]);
+
+  const select = (item: Item | undefined) => {
+    if (!item) return;
     setOpen(false);
     if (item.href.startsWith("/#")) {
       const id = item.href.split("#")[1];
@@ -54,6 +72,19 @@ export function CommandPalette() {
       setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80);
     } else {
       navigate(item.href);
+    }
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((a) => (items.length ? (a + 1) % items.length : 0));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((a) => (items.length ? (a - 1 + items.length) % items.length : 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      select(items[active]);
     }
   };
 
@@ -84,22 +115,33 @@ export function CommandPalette() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections and projects…"
+                onKeyDown={onKeyDown}
+                placeholder="Search pages, projects and articles…"
+                aria-label="Search"
                 className="h-12 w-full bg-transparent font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
               <kbd className="mono-label rounded border border-border px-1.5 py-1 text-muted-foreground">esc</kbd>
             </div>
-            <ul className="max-h-72 overflow-y-auto py-2">
+            <ul ref={listRef} className="max-h-72 overflow-y-auto py-2">
               {items.length === 0 ? (
                 <li className="px-4 py-6 text-center font-mono text-xs text-muted-foreground">no results</li>
               ) : (
-                items.map((item) => (
-                  <li key={`${item.kind}-${item.label}`}>
+                items.map((item, i) => (
+                  <li key={`${item.kind}-${item.href}`}>
                     <button
                       onClick={() => select(item)}
-                      className="group flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-muted/60"
+                      onMouseEnter={() => setActive(i)}
+                      className={cn(
+                        "group flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors",
+                        i === active ? "bg-muted/60" : "hover:bg-muted/60",
+                      )}
                     >
-                      <span className="text-sm text-foreground transition-colors group-hover:text-brand">
+                      <span
+                        className={cn(
+                          "text-sm transition-colors group-hover:text-brand",
+                          i === active ? "text-brand" : "text-foreground",
+                        )}
+                      >
                         {item.label}
                       </span>
                       <span className="mono-label text-muted-foreground">{item.kind}</span>

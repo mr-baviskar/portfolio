@@ -85,6 +85,8 @@ export const defaultContent: ContentMap = {
       imageSrc: "/shots/3-tier-app.svg",
       tags: ["Terraform", "AWS", "React", "Node.js", "RDS MySQL", "CloudFront", "Docker"],
       detailTags: ["ALB", "Auto Scaling", "CloudWatch"],
+      category: "Cloud Infrastructure",
+      featured: true,
       live: "https://three-tier-app.vercel.app",
       github: "https://github.com/yashbaviskar15/3-tier-app",
     },
@@ -97,6 +99,7 @@ export const defaultContent: ContentMap = {
       imageSrc: "/shots/cloud-monitoring.svg",
       tags: ["Prometheus", "Grafana", "Alertmanager", "Node Exporter", "cAdvisor", "Docker Compose"],
       detailTags: ["Observability", "Alerting"],
+      category: "Observability",
       github: "https://github.com/yashbaviskar15/cloud-monitoring",
     },
     {
@@ -108,6 +111,7 @@ export const defaultContent: ContentMap = {
       imageSrc: "/shots/cicd-pipeline.svg",
       tags: ["GitHub Actions", "Docker", "AWS ECR", "AWS ECS", "Kubernetes"],
       detailTags: ["Automation", "Containers"],
+      category: "CI/CD & Automation",
       github: "https://github.com/yashbaviskar15/cicd-pipeline",
     },
     {
@@ -119,6 +123,8 @@ export const defaultContent: ContentMap = {
       imageSrc: "/shots/aravanta-cloudos.svg",
       tags: ["Kubernetes", "Terraform", "Docker", "Nginx", "GitHub Actions", "AWS"],
       detailTags: ["Microservices", "Monitoring"],
+      category: "Cloud-Native",
+      featured: true,
       live: "https://aravantacos.vercel.app",
       github: "https://github.com/yashbaviskar15/acos",
     },

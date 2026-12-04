@@ -104,6 +104,16 @@ const projectsSchema = z
       detailTags: z.array(z.string().trim().max(60)).max(30).optional(),
       live: optionalHttpUrl,
       github: optionalHttpUrl,
+      category: z.string().trim().max(80).optional(),
+      featured: z.boolean().optional(),
+      year: z.string().trim().max(40).optional(),
+      role: z.string().trim().max(120).optional(),
+      problem: z.string().trim().max(4000).optional(),
+      solution: z.string().trim().max(4000).optional(),
+      architecture: z.string().trim().max(6000).optional(),
+      features: z.array(z.string().trim().max(300)).max(40).optional(),
+      futureImprovements: z.array(z.string().trim().max(300)).max(40).optional(),
+      screenshots: z.array(urlOrPath).max(20).optional(),
     }),
   )
   .max(60);
@@ -147,7 +157,12 @@ const postsSchema = z
       excerpt: z.string().trim().max(600),
       date: z.string().trim().max(40),
       url: optionalHttpUrl,
-      body: z.string().max(50000).optional(),
+      body: z.string().max(100000).optional(),
+      cover: urlOrPath.optional(),
+      category: z.string().trim().max(80).optional(),
+      tags: z.array(z.string().trim().max(60)).max(20).optional(),
+      featured: z.boolean().optional(),
+      readingMinutes: z.number().int().min(1).max(120).optional(),
     }),
   )
   .max(200);
