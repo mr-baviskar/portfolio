@@ -171,13 +171,6 @@ export function Footer() {
                 </span>
                 back to top
               </button>
-
-              <Link
-                to="/admin"
-                className="font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
-              >
-                admin →
-              </Link>
             </div>
           </div>
         </motion.div>
