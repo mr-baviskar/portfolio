@@ -67,6 +67,9 @@ export function ProjectsPage() {
             <h1 className="mt-2 font-grotesk text-4xl font-bold tracking-tight text-foreground md:text-5xl">
               Projects
             </h1>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Hands-on builds across cloud infrastructure, automation, containers and observability.
+            </p>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div className="relative min-w-0 flex-1 sm:w-60">

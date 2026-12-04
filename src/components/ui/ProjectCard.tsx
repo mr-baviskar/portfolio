@@ -14,7 +14,7 @@ export function ProjectCard({
   return (
     <article
       id={project.id}
-      className={cn("group surface card-hover flex h-full w-full flex-col overflow-hidden", className)}
+      className={cn("group surface card-hover relative flex h-full w-full flex-col overflow-hidden", className)}
     >
       <Link
         to={`/projects/${project.id}`}
@@ -29,8 +29,18 @@ export function ProjectCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
-          <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted to-secondary">
-            <span className="font-grotesk text-2xl font-bold text-muted-foreground/50">
+          <span className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-background via-muted to-background">
+            {/* Decorative grid + glow for projects without a cover image */}
+            <span
+              className="absolute inset-0 opacity-40"
+              style={{
+                backgroundImage:
+                  "linear-gradient(hsl(var(--brand)/0.12) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--brand)/0.12) 1px, transparent 1px)",
+                backgroundSize: "26px 26px",
+              }}
+            />
+            <span className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/15 blur-2xl" />
+            <span className="relative font-grotesk text-3xl font-bold text-foreground/70">
               {project.title.slice(0, 2).toUpperCase() || "PR"}
             </span>
           </span>
@@ -84,7 +94,7 @@ export function ProjectCard({
         </div>
         <Link
           to={`/projects/${project.id}`}
-          className="mt-auto flex items-center gap-1.5 pt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
+          className="mt-auto inline-flex items-center gap-1.5 pt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
         >
           view details
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
