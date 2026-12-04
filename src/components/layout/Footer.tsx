@@ -134,15 +134,17 @@ export function Footer() {
           {/* Explore */}
           <div>
             <p className="mono-label text-muted-foreground">explore</p>
-            <nav className="mt-4 flex flex-col gap-1.5" aria-label="Footer">
+            <nav className="mt-4 flex flex-col gap-1" aria-label="Footer">
               {allLinks.map((item) => (
                 <Link
                   key={item.label}
                   to={item.href.startsWith("/#") ? "/" : item.href}
-                  className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="group inline-flex w-fit items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <span className="h-px w-3 bg-border transition-all group-hover:w-5 group-hover:bg-brand" />
-                  {item.label}
+                  <span className="relative flex h-4 w-4 items-center justify-center">
+                    <span className="h-px w-3 bg-border transition-all duration-200 group-hover:w-4 group-hover:bg-brand" />
+                  </span>
+                  <span className="transition-colors">{item.label}</span>
                 </Link>
               ))}
             </nav>
