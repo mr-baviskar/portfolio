@@ -241,10 +241,10 @@ export function Navbar() {
             open
               ? {
                   backgroundColor: isDark
-                    ? "rgba(13, 13, 13, 0.94)"
-                    : "rgba(252, 252, 253, 0.95)",
-                  backdropFilter: "blur(24px) saturate(140%)",
-                  WebkitBackdropFilter: "blur(24px) saturate(140%)",
+                    ? "rgba(13, 13, 13, 0.72)"
+                    : "rgba(252, 252, 253, 0.72)",
+                  backdropFilter: "blur(26px) saturate(150%)",
+                  WebkitBackdropFilter: "blur(26px) saturate(150%)",
                 }
               : glassStyle
           }
