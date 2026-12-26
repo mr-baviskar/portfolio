@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1755 >>
+stream
+BT /F1 11 Tf 12 TL 50 790 Td
+/F2 18 Tf (Yash Baviskar) Tj T*
+/F1 11 Tf (Junior Cloud Support Engineer | Aspiring Cloud & DevOps Engineer) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (Email: \(add yours\)     GitHub: github.com/yashbaviskar15) Tj T*
+/F1 11 Tf (LinkedIn: linkedin.com/in/yashbaviskar15) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (PROFILE) Tj T*
+/F1 11 Tf (Junior Cloud Support Engineer with hands-on experience in AWS cloud operations,) Tj T*
+/F1 11 Tf (Linux server administration, monitoring and troubleshooting. Building practical) Tj T*
+/F1 11 Tf (skills in Docker, Terraform, CI/CD and Kubernetes.) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (EXPERIENCE) Tj T*
+/F1 11 Tf (IT Digi Solution - Junior Cloud Support Engineer) Tj T*
+/F1 11 Tf (AWS cloud operations and support; Linux administration; monitoring & troubleshooting.) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (EDUCATION) Tj T*
+/F1 11 Tf (Bachelor of Computer Applications \(BCA\)) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (SKILLS) Tj T*
+/F1 11 Tf (Cloud: AWS EC2, S3, IAM, VPC, CloudWatch) Tj T*
+/F1 11 Tf (OS: Linux, Ubuntu, Lubuntu) Tj T*
+/F1 11 Tf (DevOps: Docker, Terraform, Git, GitHub Actions, CI/CD, Kubernetes \(Basics\)) Tj T*
+/F1 11 Tf (Programming: Python, Bash, Basic Automation) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (PROJECTS) Tj T*
+/F1 11 Tf (3-Tier Application - AWS three-tier app with modular Terraform IaC.) Tj T*
+/F1 11 Tf (Cloud Monitoring Stack - Prometheus, Grafana, Alertmanager, Node Exporter, cAdvisor.) Tj T*
+/F1 11 Tf (CI/CD Pipeline - GitHub Actions, Docker, AWS ECR, ECS, Kubernetes.) Tj T*
+/F1 11 Tf (Aravanta CloudOS - Cloud-native microservices platform \(Kubernetes, Terraform\).) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (\(Replace this placeholder PDF with your real resume.\)) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002058 00000 n 
+0000002128 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2203
+%%EOF

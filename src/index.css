@@ -1,0 +1,635 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Yash Baviskar — portfolio design system.
+   Light-first, near-monochrome "editorial" look modelled on thanas.dev:
+   #FCFCFD canvas, clean white floating cards, hairline cool-gray borders,
+   Space Grotesk headings with a serif (Averia Serif Libre) for section
+   titles, JetBrains Mono for meta. Light + dark. Motion is transform/opacity
+   only and is gated by prefers-reduced-motion.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* Page background: #FCFCFD */
+    --background: 240 20% 99%;
+    --foreground: 0 0% 5.5%;
+
+    /* Floating card surface: clean white on top of #FCFCFD */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5.5%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5.5%;
+
+    --primary: 0 0% 5.5%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary & muted surfaces: #F8F8F9 */
+    --secondary: 240 8% 97.5%;
+    --secondary-foreground: 0 0% 5.5%;
+
+    --muted: 240 8% 97.5%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 240 8% 94.5%;
+    --accent-foreground: 0 0% 5.5%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Crisp cool-gray borders: #E6E6EA */
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 0 0% 5.5%;
+
+    --radius: 0.5rem;
+
+    /* Card proximity glow — always tracks the site accent so the highlight can
+       never drift out of sync with the rest of the UI. */
+    --glow-color: var(--brand);
+    --gradient-card-bg: #f8f8f9;
+    --gradient-card-border: #e6e6ea;
+
+    /* Monochrome "brand" — the accent used to be azure; the reference keeps
+       its surfaces neutral, so this maps to ink (light) / paper (dark). */
+    --brand: 0 0% 5.5%;
+    --brand-foreground: 0 0% 100%;
+    --brand-2: 0 0% 45%;
+    --brand-3: 0 0% 62%;
+    --grid-color: 240 6% 93%;
+
+    --emboss-raised:
+      inset 0 1px 0 hsl(0 0% 100% / 0.8),
+      inset 0 -1px 0 hsl(var(--foreground) / 0.05),
+      0 8px 18px -6px hsl(var(--foreground) / 0.18),
+      0 2px 6px -2px hsl(var(--foreground) / 0.1);
+    --emboss-inset:
+      inset 2px 2px 5px hsl(var(--foreground) / 0.055),
+      inset -2px -2px 5px hsl(0 0% 100% / 0.75),
+      0 1px 0 hsl(0 0% 100% / 0.45);
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 2%;
+
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 55%;
+
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 96%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 96%;
+
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 83.1%;
+
+    --glow-color: var(--brand);
+    --gradient-card-bg: #151515;
+    --gradient-card-border: #262626;
+
+    --brand: 0 0% 96%;
+    --brand-foreground: 0 0% 2%;
+    --brand-2: 0 0% 55%;
+    --brand-3: 0 0% 38%;
+    --grid-color: 0 0% 15%;
+
+    --emboss-raised:
+      inset 0 1px 0 hsl(0 0% 100% / 0.07),
+      inset 0 -1px 0 hsl(0 0% 0% / 0.55),
+      0 10px 22px -8px hsl(0 0% 0% / 0.7),
+      0 2px 8px -3px hsl(0 0% 0% / 0.6);
+    --emboss-inset:
+      inset 2px 2px 6px hsl(0 0% 0% / 0.38),
+      inset -2px -2px 6px hsl(0 0% 100% / 0.025),
+      0 1px 0 hsl(0 0% 100% / 0.02);
+  }
+
+  * {
+    border-color: hsl(var(--border));
+    /* Scrollbars are hidden everywhere in the portfolio — scrolling itself is
+       unaffected, only the visible bar is removed. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  html {
+    /* Rem scale for the whole site — matches the reference (thanas.dev) at a
+       compact 81%. Everything below scales in rem off this, so the whole
+       editorial rhythm tightens up with it. */
+    font-size: 81%;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background-color: hsl(var(--background));
+  }
+
+  /* The admin dashboard keeps the previous, roomier scale — it is a dense tool
+     UI, not the public site, so the compact 81% base is deliberately not
+     applied to it. `admin-route` is set on <html> for /admin routes. */
+  html.admin-route {
+    font-size: 93.75%;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      zoom: clamp(1, calc(1 + (100vh - 700px) / 380px * 0.13), 1.13);
+    }
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Text selection: inverted colours. */
+  ::selection {
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", Inter, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Small monospace accent label. */
+  .mono-label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  /* Serif display face used by section headings in the reference. */
+  .font-serif-display {
+    font-family: "Averia Serif Libre", Georgia, serif;
+  }
+
+  /* Handwritten margin note. */
+  .font-hand {
+    font-family: Caveat, ui-sans-serif, cursive;
+  }
+
+  /* Soft card surface used across sections. */
+  .surface {
+    border: 1.5px solid var(--gradient-card-border);
+    background-color: var(--gradient-card-bg);
+    border-radius: 0.75rem;
+  }
+
+  .card-hover {
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .card-hover:hover {
+    border-color: hsl(var(--foreground) / 0.2);
+    transform: translateY(-2px);
+  }
+
+  /* Faint dot grid backdrop. */
+  .console-grid {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.15) 1px, transparent 1px);
+    background-size: 10px 10px;
+  }
+
+  .text-brand {
+    color: hsl(var(--brand));
+  }
+  .bg-brand {
+    background-color: hsl(var(--brand));
+    color: hsl(var(--brand-foreground));
+  }
+  .border-brand {
+    border-color: hsl(var(--brand));
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, hsl(var(--foreground)) 0%, hsl(var(--foreground) / 0.55) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Embossed surfaces: highlight top-left, shadow bottom-right. */
+  .emboss-raised {
+    box-shadow: var(--emboss-raised);
+  }
+  .emboss-inset {
+    box-shadow: var(--emboss-inset);
+  }
+
+  /* Tech pill grid (Skills & stacks). */
+  .skill-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    border-radius: 9999px;
+    background: hsl(var(--secondary) / 0.6);
+    border: 1px solid hsl(var(--foreground) / 0.1);
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      color 0.2s;
+  }
+  .skill-pill:hover {
+    border-color: hsl(var(--foreground));
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+}
+
+/* ==========================================================================
+   Pointer-follow glow card. JS sets --glow-x / --glow-y and toggles
+   --glow-opacity. Monochrome edge glow (ink in light, white in dark).
+   ========================================================================== */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-opacity: 0;
+}
+
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--glow-x) var(--glow-y),
+    hsl(var(--foreground) / 0.5),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--glow-opacity);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--glow-x) var(--glow-y),
+    hsl(var(--foreground) / 0.05),
+    transparent 65%
+  );
+  opacity: var(--glow-opacity);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Emboss helper (legacy small controls / stat chips).
+   ========================================================================== */
+.emboss {
+  box-shadow: var(--emboss-raised);
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.animate-cursor {
+  animation: cursor-blink 1.1s steps(1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--foreground) / 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px hsl(var(--foreground) / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--foreground) / 0);
+  }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2s infinite;
+}
+
+/* Slow drifting aurora blobs used as a soft, non-distracting backdrop. */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, -6%, 0) scale(1.12);
+  }
+}
+.animate-aurora {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.animate-float-y {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 14s linear infinite;
+}
+
+/* Infinite horizontal marquee for the toolchain strip. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-aurora,
+  .animate-float-y,
+  .animate-spin-slow,
+  .animate-pulse-ring,
+  .animate-cursor {
+    animation: none;
+  }
+  .animate-marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Blog / long-form prose */
+.article-md h1,
+.article-md h2,
+.article-md h3 {
+  font-family: "Space Grotesk", serif;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.4em 0 0.5em;
+}
+.article-md p,
+.article-md li {
+  font-size: 1rem;
+  line-height: 1.8;
+  margin: 1em 0;
+}
+
+/* Owner-selected text justification (admin → Theme & Layout). Applies to every
+   prose paragraph; a per-paragraph alignment set inline wins over this rule. */
+html[data-justify="true"] .md-p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   Command palette — frosty glass panel (Nautilus-style) with its own cool
+   near-white/near-black tokens so it reads as a distinct floating surface.
+   ========================================================================== */
+.command-glass {
+  --card: 0 0% 100%;
+  --foreground: 210 12% 12%;
+  --muted: 210 12% 93%;
+  --muted-foreground: 210 8% 38%;
+  --border: 210 10% 86%;
+  background: hsla(210, 20%, 99%, 0.98);
+  border: 1px solid hsl(210 10% 92%);
+  border-radius: 15px;
+  box-shadow:
+    0 2px 6px hsla(210, 20%, 20%, 0.04),
+    0 8px 24px hsla(210, 20%, 20%, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .command-glass {
+  --card: 0 0% 11%;
+  --foreground: 0 0% 96%;
+  --muted: 0 0% 19%;
+  --muted-foreground: 0 0% 62%;
+  --border: 0 0% 22%;
+  background: hsla(0, 0%, 11%, 0.98);
+  border-color: hsl(0 0% 22%);
+  box-shadow:
+    0 4px 16px hsla(0, 0%, 0%, 0.4),
+    0 16px 48px hsla(0, 0%, 0%, 0.35);
+}
+
+/* ==========================================================================
+   Hand-drawn sketch frame (blueprint style) with registration corner marks —
+   used by the projects preview panel.
+   ========================================================================== */
+.sketch-frame {
+  position: relative;
+  border: 1.5px dashed hsl(var(--foreground) / 0.38);
+  border-radius: 0.9rem;
+  background: hsl(var(--card));
+}
+
+.sketch-frame::before,
+.sketch-frame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.sketch-frame::before {
+  top: -7px;
+  left: -7px;
+  border-left: 1.5px solid hsl(var(--foreground) / 0.45);
+  border-top: 1.5px solid hsl(var(--foreground) / 0.45);
+  border-top-left-radius: 2px;
+}
+.sketch-frame::after {
+  bottom: -7px;
+  right: -7px;
+  border-right: 1.5px solid hsl(var(--foreground) / 0.45);
+  border-bottom: 1.5px solid hsl(var(--foreground) / 0.45);
+  border-bottom-right-radius: 2px;
+}
+
+/* Handwritten margin note. */
+.sketch-note {
+  font-family: Caveat, ui-sans-serif, cursive;
+  color: hsl(var(--foreground) / 0.55);
+}
+
+/* Vertical fade mask for the projects list (desktop scroll region only). */
+@media (min-width: 768px) {
+  .fade-mask-y {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 48px,
+      #000 calc(100% - 48px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 48px,
+      #000 calc(100% - 48px),
+      transparent 100%
+    );
+  }
+}
+
+/* ==========================================================================
+   Project detail — signature background animations. Each preset is a
+   self-contained, low-contrast layer so the page copy stays readable. All of
+   them are inert under prefers-reduced-motion (see the block below).
+   ========================================================================== */
+@keyframes grid-pan {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 26px 26px;
+  }
+}
+.animate-grid-pan {
+  animation: grid-pan 7s linear infinite;
+}
+
+@keyframes wave-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-wave-slide {
+  animation: wave-slide 22s linear infinite;
+}
+
+@keyframes ray-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-ray-spin {
+  animation: ray-spin 70s linear infinite;
+}
+
+@keyframes contour-ring {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+.animate-contour-ring {
+  animation: contour-ring 60s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-grid-pan,
+  .animate-wave-slide,
+  .animate-ray-spin,
+  .animate-contour-ring,
+  .animate-aurora,
+  .animate-float-y {
+    animation: none;
+  }
+}

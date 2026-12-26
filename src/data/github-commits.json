@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-25T18:05:30.975Z",
+  "user": "mr-baviskar",
+  "repos": 9,
+  "total": 115,
+  "yearTotal": 117,
+  "months": [
+    {
+      "label": "Jul",
+      "from": "2026-07-01",
+      "value": 3
+    },
+    {
+      "label": "Aug",
+      "from": "2026-08-01",
+      "value": 1
+    },
+    {
+      "label": "Sep",
+      "from": "2026-09-01",
+      "value": 0
+    },
+    {
+      "label": "Oct",
+      "from": "2026-10-01",
+      "value": 1
+    },
+    {
+      "label": "Nov",
+      "from": "2026-11-01",
+      "value": 40
+    },
+    {
+      "label": "Dec",
+      "from": "2026-12-01",
+      "value": 70
+    }
+  ]
+}

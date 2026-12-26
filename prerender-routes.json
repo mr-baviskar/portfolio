@@ -1,0 +1,16 @@
+{
+  "routes": [
+    "/",
+    "/about",
+    "/experience",
+    "/skills",
+    "/projects",
+    "/blogs",
+    "/resume",
+    "/contact",
+    "/projects/3-tier-app",
+    "/projects/cloud-monitoring",
+    "/projects/cicd-pipeline",
+    "/projects/aravanta-cloudos"
+  ]
+}
