@@ -3,7 +3,7 @@ import { TechCarousel } from "@/components/sections/TechCarousel";
 
 /**
  * The Skills page reuses the exact "Skills & stacks." block from the home page
- * so the two stay in lockstep — here with the live filter enabled.
+ * so the two stay in lockstep.
  */
 export function SkillsPage() {
   return (
@@ -13,7 +13,7 @@ export function SkillsPage() {
       path="/skills"
       crumbs={[{ label: "home", href: "/" }, { label: "skills" }]}
     >
-      <TechCarousel searchable />
+      <TechCarousel />
     </SectionPage>
   );
 }

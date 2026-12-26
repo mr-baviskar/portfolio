@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { useContent } from "@/content/ContentProvider";
@@ -41,7 +41,6 @@ export function ProjectsPage() {
   const { content } = useContent();
   const projects = content.projects;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
 
   // Categories come from the owner's own data — no hard-coded taxonomy.
@@ -50,18 +49,10 @@ export function ProjectsPage() {
     [projects],
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return projects.filter((p) => {
-      const matchesCategory = category === "all" || p.category === category;
-      const matchesQuery =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        (p.description ?? "").toLowerCase().includes(q) ||
-        (p.tags ?? []).some((t) => t.toLowerCase().includes(q));
-      return matchesCategory && matchesQuery;
-    });
-  }, [projects, category, query]);
+  const filtered = useMemo(
+    () => (category === "all" ? projects : projects.filter((p) => p.category === category)),
+    [projects, category],
+  );
 
   // Nothing hovered → the named default cover shows (the reference's "hover to
   // peek" behaviour); hovering a row swaps in that project's shot.
@@ -144,44 +135,27 @@ export function ProjectsPage() {
               </h1>
             </div>
 
-            {/* Filter bar — search + category chips, both derived from data */}
-            <div className="mb-5 flex flex-col gap-3">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search projects…"
-                  aria-label="Search projects"
-                  className="emboss-inset w-full rounded-xl border border-border/70 bg-secondary/50 py-2.5 pl-9 pr-3 text-sm font-medium text-foreground outline-none transition-shadow placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-ring"
-                />
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {["all", ...categories].map((c) => {
-                  const isOn = category === c;
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCategory(c)}
-                      aria-pressed={isOn}
-                      className={cn(
-                        "press rounded-full border px-3 py-1 font-mono text-[0.65rem] uppercase tracking-wider transition-colors",
-                        isOn
-                          ? "border-brand bg-brand text-brand-foreground"
-                          : "border-foreground/15 text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-                      )}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Category filter — derived from the owner's own data */}
+            <div className="mb-5 flex flex-wrap gap-2">
+              {["all", ...categories].map((c) => {
+                const isOn = category === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCategory(c)}
+                    aria-pressed={isOn}
+                    className={cn(
+                      "press rounded-full border px-3 py-1 font-mono text-[0.65rem] uppercase tracking-wider transition-colors",
+                      isOn
+                        ? "border-brand bg-brand text-brand-foreground"
+                        : "border-foreground/15 text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+                    )}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="fade-mask-y overflow-x-hidden md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-2">
