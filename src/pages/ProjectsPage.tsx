@@ -41,8 +41,10 @@ export function ProjectsPage() {
   const projects = content.projects;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // Fall back to the first project so the preview is never empty.
-  const active = (hoveredId ? projects.find((p) => p.id === hoveredId) : null) ?? projects[0] ?? null;
+  // Nothing hovered → the named default cover shows (the reference's "hover to
+  // peek" behaviour); hovering a row swaps in that project's shot.
+  const active = hoveredId ? projects.find((p) => p.id === hoveredId) : null;
+  const ownerName = content.profile.name;
 
   return (
     <>
@@ -55,7 +57,7 @@ export function ProjectsPage() {
       <div className="relative z-10 flex flex-col pt-20 md:h-screen md:overflow-hidden md:pt-24">
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 pb-10 md:flex-row md:gap-12 md:overflow-hidden">
           {/* LEFT — preview (desktop only) */}
-          <div className="hidden md:flex md:w-[48%] md:flex-col">
+          <div className="hidden md:flex md:w-[50%] md:flex-col">
             <div className="shrink-0">
               <p className="sketch-note origin-left -rotate-1 text-xl">hover to peek</p>
               <h1 className="flex items-center gap-2 font-grotesk text-5xl font-black leading-none text-foreground">
@@ -72,24 +74,39 @@ export function ProjectsPage() {
             >
               {/* 16:10 matches the cover art exactly, so it never crops */}
               <div className="emboss-raised sketch-frame relative aspect-[16/10] w-full overflow-hidden bg-secondary">
-                {active?.imageSrc ? (
-                  <AnimatePresence mode="popLayout">
-                    <motion.img
-                      key={active.imageSrc}
-                      src={active.imageSrc}
-                      alt={active.title}
-                      className="absolute inset-0 h-full w-full object-cover"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15, ease: "easeInOut" }}
-                    />
-                  </AnimatePresence>
-                ) : (
-                  <span className="mono-label absolute inset-0 flex items-center justify-center text-muted-foreground">
-                    no preview
-                  </span>
-                )}
+                <AnimatePresence mode="popLayout">
+                  <motion.div
+                    key={active ? active.id : "__default"}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15, ease: "easeInOut" }}
+                  >
+                    {active ? (
+                      <>
+                        <img
+                          src={active.imageSrc}
+                          alt={active.title}
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5">
+                          <p className="text-lg font-semibold leading-tight text-white">
+                            {active.title}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center px-10">
+                        <span className="font-serif-display text-center text-[clamp(2.25rem,6vw,4.75rem)] leading-[1.05] text-foreground">
+                          {ownerName}
+                          <br />
+                          Projects
+                        </span>
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </motion.div>
           </div>
@@ -128,7 +145,7 @@ export function ProjectsPage() {
                           <span className="w-5 shrink-0 font-mono text-xs text-muted-foreground/40 transition-colors group-hover:text-brand">
                             {String(i + 1).padStart(2, "0")}
                           </span>
-                          <p className="min-w-0 flex-1 whitespace-normal text-lg font-bold leading-tight text-foreground transition-transform duration-200 group-hover:translate-x-1.5 md:text-xl">
+                          <p className="min-w-0 flex-1 whitespace-normal text-xl font-bold leading-tight text-foreground transition-transform duration-200 group-hover:translate-x-1.5 md:text-2xl">
                             {project.title}
                           </p>
                         </div>
