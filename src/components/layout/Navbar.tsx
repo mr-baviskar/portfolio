@@ -385,7 +385,7 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={(e) => setTheme(isDark ? "light" : "dark", { x: e.clientX, y: e.clientY })}
+              onClick={() => setTheme(isDark ? "light" : "dark")}
               aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
               aria-pressed={isDark}
               className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
@@ -498,7 +498,7 @@ export function Navbar() {
                 >
                   <button
                     type="button"
-                    onClick={(e) => setTheme(isDark ? "light" : "dark", { x: e.clientX, y: e.clientY })}
+                    onClick={() => setTheme(isDark ? "light" : "dark")}
                     className="flex w-full items-center gap-3 rounded-xl px-4 py-4 text-lg font-semibold text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
                   >
                     <SolarSwitch isDark={isDark} />
