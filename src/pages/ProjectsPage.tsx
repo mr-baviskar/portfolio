@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { useContent } from "@/content/ContentProvider";
-import { cn } from "@/lib/utils";
 
 /**
  * Hand-drawn "curly arrow" doodle shown next to the heading. Rendered as a
@@ -41,22 +40,10 @@ export function ProjectsPage() {
   const { content } = useContent();
   const projects = content.projects;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [category, setCategory] = useState("all");
-
-  // Categories come from the owner's own data — no hard-coded taxonomy.
-  const categories = useMemo(
-    () => Array.from(new Set(projects.map((p) => p.category).filter(Boolean))) as string[],
-    [projects],
-  );
-
-  const filtered = useMemo(
-    () => (category === "all" ? projects : projects.filter((p) => p.category === category)),
-    [projects, category],
-  );
 
   // Nothing hovered → the named default cover shows (the reference's "hover to
   // peek" behaviour); hovering a row swaps in that project's shot.
-  const active = hoveredId ? filtered.find((p) => p.id === hoveredId) : null;
+  const active = hoveredId ? projects.find((p) => p.id === hoveredId) : null;
   const ownerName = content.profile.name;
 
   return (
@@ -135,37 +122,12 @@ export function ProjectsPage() {
               </h1>
             </div>
 
-            {/* Category filter — derived from the owner's own data */}
-            <div className="mb-5 flex flex-wrap gap-2">
-              {["all", ...categories].map((c) => {
-                const isOn = category === c;
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCategory(c)}
-                    aria-pressed={isOn}
-                    className={cn(
-                      "press rounded-full border px-3 py-1 font-mono text-[0.65rem] uppercase tracking-wider transition-colors",
-                      isOn
-                        ? "border-brand bg-brand text-brand-foreground"
-                        : "border-foreground/15 text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-                    )}
-                  >
-                    {c}
-                  </button>
-                );
-              })}
-            </div>
-
             <div className="fade-mask-y overflow-x-hidden md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-2">
-              {filtered.length === 0 ? (
-                <p className="mono-label py-12 text-muted-foreground">
-                  {projects.length === 0 ? "no projects yet." : "no projects match your filters."}
-                </p>
+              {projects.length === 0 ? (
+                <p className="mono-label py-12 text-muted-foreground">no projects yet.</p>
               ) : (
                 <div className="border-t border-dashed border-foreground/25">
-                  {filtered.map((project, i) => (
+                  {projects.map((project, i) => (
                     <motion.div
                       key={project.id}
                       initial={{ y: 20, opacity: 0 }}
