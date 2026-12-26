@@ -8,6 +8,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { TextRoll } from "@/components/ui/TextRoll";
 import { socialIcon } from "@/components/ui/socialIcon";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 
 const EASE = [0.4, 0, 0.2, 1] as const;
 
@@ -246,7 +247,7 @@ export function Navbar() {
       if (href.startsWith("/#")) {
         const id = href.split("#")[1];
         navigate("/");
-        setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80);
+        setTimeout(() => smoothScrollTo(id), 80);
       } else {
         navigate(href);
       }
@@ -448,6 +449,7 @@ export function Navbar() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, delay: 0.15 }}
+                data-lenis-prevent
                 className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-6 pt-6"
               >
                 {links.map((item, i) => (

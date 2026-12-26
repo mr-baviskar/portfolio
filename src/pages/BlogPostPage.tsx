@@ -11,6 +11,7 @@ import { PostCard } from "@/components/ui/PostCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 
 function useActiveHeading(ids: string[]) {
   const [active, setActive] = useState<string>("");
@@ -224,7 +225,7 @@ export function BlogPostPage() {
                         href={`#${h.id}`}
                         onClick={(e) => {
                           e.preventDefault();
-                          document.getElementById(h.id)?.scrollIntoView({ behavior: "smooth" });
+                          smoothScrollTo(h.id);
                         }}
                         className={cn(
                           "-ml-px block border-l-2 py-1 text-sm leading-snug transition-colors",

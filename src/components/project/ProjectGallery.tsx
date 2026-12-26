@@ -148,7 +148,7 @@ export function ProjectGallery({ shots, projectTitle }: ProjectGalleryProps) {
                       />
                     </div>
 
-                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-border p-5 lg:w-[22rem] lg:flex-none lg:border-l lg:border-t-0 lg:p-6">
+                    <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-border p-5 lg:w-[22rem] lg:flex-none lg:border-l lg:border-t-0 lg:p-6">
                       <div className="flex items-center justify-between gap-3">
                         <span className="mono-label text-brand">
                           {String((openIndex ?? 0) + 1).padStart(2, "0")} /{" "}

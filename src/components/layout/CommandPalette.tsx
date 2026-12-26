@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { useNavigate } from "react-router-dom";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase,
@@ -105,7 +106,7 @@ export function CommandPalette() {
         navigate("/");
         setTimeout(() => {
           const id = path.split("#")[1];
-          document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+          smoothScrollTo(id);
         }, 400);
       } else {
         navigate(path);
@@ -279,7 +280,7 @@ export function CommandPalette() {
             </div>
 
             {/* Command list */}
-            <div ref={listRef} className="max-h-[360px] overflow-y-auto p-[8px]">
+            <div ref={listRef} data-lenis-prevent className="max-h-[360px] overflow-y-auto p-[8px]">
               {filtered.length === 0 ? (
                 <div className="py-[40px] text-center text-[14px] text-muted-foreground">
                   No matching actions

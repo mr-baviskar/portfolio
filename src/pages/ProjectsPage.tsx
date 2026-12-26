@@ -122,7 +122,10 @@ export function ProjectsPage() {
               </h1>
             </div>
 
-            <div className="fade-mask-y overflow-x-hidden md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-2">
+            <div
+              data-lenis-prevent
+              className="fade-mask-y overflow-x-hidden md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-2"
+            >
               {projects.length === 0 ? (
                 <p className="mono-label py-12 text-muted-foreground">no projects yet.</p>
               ) : (

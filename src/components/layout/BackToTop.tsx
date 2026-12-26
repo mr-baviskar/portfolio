@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp } from "lucide-react";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 
 /** Floating "back to top" button that appears once the page is scrolled. */
 export function BackToTop() {
@@ -22,7 +23,7 @@ export function BackToTop() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.85, y: 8 }}
           transition={{ duration: 0.2 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => smoothScrollTo(0)}
           aria-label="Back to top"
           className="back-to-top tap-target surface fixed bottom-6 left-6 z-50 flex items-center justify-center rounded-full text-foreground transition-colors hover:border-brand hover:text-brand"
         >

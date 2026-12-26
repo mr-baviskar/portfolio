@@ -18,6 +18,7 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { GlowTracker } from "@/components/layout/GlowTracker";
 import { Home } from "@/pages/Home";
+import { smoothScrollTo, startSmoothScroll, stopSmoothScroll } from "@/lib/smoothScroll";
 
 /**
  * Secondary routes (and the whole admin app) are code-split so the initial
@@ -81,11 +82,11 @@ function PageRoutes({ location }: { location: ReturnType<typeof useLocation> }) 
     if (hash) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        smoothScrollTo(el);
         return;
       }
     }
-    window.scrollTo({ top: 0, behavior: "auto" });
+    smoothScrollTo(0, { immediate: true });
   }, [pathname, hash]);
 
   return (
@@ -147,6 +148,13 @@ function AnimatedRoutes() {
 
 /** Public chrome: contour backdrop, nav, command palette, per-route view. */
 function PublicLayout() {
+  // Own the scroll for the whole public site (no-op under reduced motion or on
+  // the admin route, which never mounts here).
+  useEffect(() => {
+    startSmoothScroll();
+    return () => stopSmoothScroll();
+  }, []);
+
   return (
     <>
       <ContourBackground />

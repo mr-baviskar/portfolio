@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useContent } from "@/content/ContentProvider";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 
 /** Human labels for the homepage sections that carry an anchor id. */
 const LABELS: Record<string, string> = {
@@ -68,9 +69,7 @@ export function SectionRail() {
           <button
             key={s.id}
             type="button"
-            onClick={() =>
-              document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
+            onClick={() => smoothScrollTo(s.id)}
             aria-label={`Go to ${LABELS[s.id]}`}
             aria-current={isActive ? "true" : undefined}
             className="group flex items-center gap-2.5"
