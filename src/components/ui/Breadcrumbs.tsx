@@ -29,7 +29,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
                 <Link
                   to={item.href}
                   itemProp="item"
-                  className="transition-colors hover:text-brand"
+                  className="tap-target inline-flex items-center transition-colors hover:text-brand"
                 >
                   <span itemProp="name">{item.label}</span>
                 </Link>

@@ -273,7 +273,7 @@ export function CommandPalette() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search pages, projects, links…"
                 aria-label="Search pages, projects, and actions"
-                className="min-w-0 flex-1 border-none bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground/70"
+                className="min-w-0 flex-1 border-none bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground/70"
               />
               <kbd className={cn(KEYCAP, "shrink-0")}>esc</kbd>
             </div>

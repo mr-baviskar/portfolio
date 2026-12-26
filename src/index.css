@@ -230,6 +230,14 @@
     border-radius: 0.75rem;
   }
 
+  /* Icon-only controls: guarantee a comfortable touch target even though the
+     compact 81% root scale shrinks every rem-sized box. Absolute px on
+     purpose, so it is not affected by the rem base. */
+  .tap-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .card-hover {
     transition:
       border-color 0.2s ease,

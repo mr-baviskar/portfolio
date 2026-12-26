@@ -16,7 +16,7 @@ export function SocialRow({ className }: { className?: string }) {
             rel="noopener noreferrer"
             aria-label={s.label}
             title={s.label}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+            className="tap-target inline-flex items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-brand hover:text-brand"
           >
             <Icon className="h-4 w-4" />
           </a>

@@ -62,7 +62,7 @@ export function BlogsPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="search articles…"
                 aria-label="Search articles"
-                className="w-full rounded-full border border-border bg-card py-2.5 pl-11 pr-5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand"
+                className="w-full rounded-full border border-border bg-card py-2.5 pl-11 pr-5 text-[16px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-brand"
               />
             </div>
           ) : null}

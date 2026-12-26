@@ -76,7 +76,7 @@ export function Hero() {
             </p>
           ) : null}
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-5 max-sm:gap-4 md:justify-start">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-1 sm:gap-2 md:justify-start">
             {profile.socials.map((s, i) => {
               const Icon = socialIcon(s.href, s.label);
               const name = socialName(s.href, s.label);
@@ -90,7 +90,7 @@ export function Hero() {
                     aria-label={name}
                     onMouseEnter={() => setHovered(i)}
                     onMouseLeave={() => setHovered(null)}
-                    className="block text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                    className="tap-target flex items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:text-foreground"
                   >
                     <Icon className="h-7 w-7" />
                   </a>

@@ -24,7 +24,7 @@ export function BackToTop() {
           transition={{ duration: 0.2 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="surface fixed bottom-6 left-6 z-50 flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:border-brand hover:text-brand"
+          className="tap-target surface fixed bottom-6 left-6 z-50 flex items-center justify-center rounded-full text-foreground transition-colors hover:border-brand hover:text-brand"
         >
           <ArrowUp className="h-4 w-4" />
         </motion.button>

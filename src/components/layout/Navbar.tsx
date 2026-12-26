@@ -203,7 +203,7 @@ export function Navbar() {
               onClick={openSearch}
               aria-label="Search (Command K)"
               title="Search (⌘K)"
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center p-0 leading-none text-muted-foreground transition-colors hover:text-foreground"
+              className="tap-target inline-flex shrink-0 items-center justify-center p-0 leading-none text-muted-foreground transition-colors hover:text-foreground"
             >
               <Command className="h-[14px] w-[14px] shrink-0" strokeWidth={2.5} />
             </button>
@@ -229,7 +229,7 @@ export function Navbar() {
             onClick={() => setTheme(isDark ? "light" : "dark")}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             aria-pressed={isDark}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            className="tap-target flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
           >
             <SolarSwitch isDark={isDark} />
           </button>
@@ -277,7 +277,7 @@ export function Navbar() {
               onClick={() => setOpen((p) => !p)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="z-[60] flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors"
+              className="tap-target z-[60] flex items-center justify-center rounded-full text-foreground transition-colors"
             >
               <MenuToggleIcon open={open} />
             </button>
@@ -365,7 +365,7 @@ export function Navbar() {
                             target={social.href.startsWith("mailto:") ? undefined : "_blank"}
                             rel="noopener noreferrer"
                             aria-label={social.label}
-                            className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                            className="tap-target inline-flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
                           >
                             <Icon className="h-6 w-6" />
                           </a>

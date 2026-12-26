@@ -47,7 +47,7 @@ export function Contact() {
   };
 
   const inputCls =
-    "emboss-inset w-full rounded-xl border border-border/70 bg-secondary/50 px-5 py-4 text-lg font-medium text-foreground outline-none transition-shadow placeholder:font-medium placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-ring";
+    "emboss-inset w-full rounded-xl border border-border/70 bg-secondary/50 px-5 py-4 text-[16px] font-medium text-foreground outline-none transition-shadow placeholder:font-medium placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-ring";
 
   return (
     <section

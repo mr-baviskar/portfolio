@@ -188,7 +188,7 @@ export function BlogPostPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on X"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                className="tap-target inline-flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
               >
                 <Twitter className="h-4 w-4" />
               </a>
@@ -197,7 +197,7 @@ export function BlogPostPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on LinkedIn"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                className="tap-target inline-flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
               >
                 <Linkedin className="h-4 w-4" />
               </a>
@@ -205,7 +205,7 @@ export function BlogPostPage() {
                 type="button"
                 onClick={copyLink}
                 aria-label="Copy article link"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
+                className="tap-target inline-flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
               >
                 <Link2 className="h-4 w-4" />
               </button>

@@ -73,7 +73,7 @@ export function Projects() {
             </h2>
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
+              className="tap-target inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
             >
               View all
               <ArrowRight className="h-4 w-4" />

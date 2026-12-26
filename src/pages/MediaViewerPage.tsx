@@ -54,11 +54,11 @@ const CHECKER: CSSProperties = {
 };
 
 const TOOL_BTN =
-  "inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:px-2.5";
+  "tap-target inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:px-2.5";
 const TOOL_BTN_PRIMARY =
-  "inline-flex items-center gap-1.5 rounded-lg bg-foreground px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20 sm:px-2.5";
+  "tap-target inline-flex items-center gap-1.5 rounded-lg bg-foreground px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20 sm:px-2.5";
 const ZOOM_BTN =
-  "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 disabled:pointer-events-none disabled:opacity-30";
+  "tap-target inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 disabled:pointer-events-none disabled:opacity-30";
 
 /** Compact round control in the viewer's bottom bar. */
 function ZoomButton({

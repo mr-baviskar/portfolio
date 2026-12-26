@@ -116,7 +116,7 @@ export function ResumePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open resume in new tab"
-              className="flex items-center gap-2 rounded-lg border border-foreground/20 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-foreground transition-colors hover:bg-foreground hover:text-background"
+              className="tap-target flex items-center gap-2 rounded-lg border border-foreground/20 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-foreground transition-colors hover:bg-foreground hover:text-background"
             >
               <FileText className="h-4 w-4" />
               {openLabel}
@@ -125,7 +125,7 @@ export function ResumePage() {
               href={fileHref}
               download={`Yash-Bavaskar-Resume.${ext}`}
               aria-label="Download resume"
-              className="flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90"
+              className="tap-target flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90"
             >
               <Download className="h-4 w-4" />
               download
