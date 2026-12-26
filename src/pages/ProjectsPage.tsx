@@ -54,7 +54,7 @@ export function ProjectsPage() {
         path="/projects"
       />
 
-      <div className="relative z-10 flex flex-col pt-20 md:h-screen md:overflow-hidden md:pt-24">
+      <div className="relative z-10 flex flex-col pt-14 md:h-screen md:overflow-hidden md:pt-20">
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 pb-10 md:flex-row md:gap-12 md:overflow-hidden">
           {/* LEFT — preview (desktop only) */}
           <div className="hidden md:flex md:w-[50%] md:flex-col">

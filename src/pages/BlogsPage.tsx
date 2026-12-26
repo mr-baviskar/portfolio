@@ -44,7 +44,7 @@ export function BlogsPage() {
         path="/blogs"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 pb-20 pt-28">
+      <div className="relative z-10 mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-20">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "blog" }]} />
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">

@@ -94,7 +94,7 @@ export function ResumePage() {
       />
       <div className="relative min-h-screen">
         <LightRays className="opacity-60" />
-        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 pb-14 pt-24">
+        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 pb-14 pt-14 md:pt-16">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "resume" }]} />
 
         {/* Header row: title left, actions right */}

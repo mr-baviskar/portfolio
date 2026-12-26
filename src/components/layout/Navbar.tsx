@@ -538,7 +538,7 @@ export function Navbar() {
       </div>
 
       {/* Spacer */}
-      <div className="h-16 md:h-16" />
+      <div className="h-14 md:h-16" />
     </>
   );
 }

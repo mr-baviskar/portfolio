@@ -91,28 +91,24 @@ export function ProjectGallery({ shots, projectTitle }: ProjectGalleryProps) {
             className="surface group relative block w-[80%] shrink-0 snap-start overflow-hidden text-left transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_hsl(var(--foreground)/0.45)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:w-auto sm:shrink"
             aria-label={`Open ${shot.title || `screenshot ${i + 1}`}`}
           >
-            <div className="aspect-[16/10] w-full overflow-hidden bg-secondary/40">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary/40">
               <img
                 src={shot.src}
                 alt={shot.title || `${projectTitle} screenshot ${i + 1}`}
                 loading="lazy"
                 className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
               />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/80 text-foreground opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </span>
             </div>
 
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-background via-background/70 to-transparent"
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/80 text-foreground opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-            >
-              <Maximize2 className="h-4 w-4" />
-            </span>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
-              <span className="mono-label text-brand">{String(i + 1).padStart(2, "0")}</span>
-              <p className="mt-1 truncate font-grotesk text-sm font-semibold text-foreground">
+            <div className="flex items-start gap-3 border-t border-border px-4 py-3">
+              <span className="mono-label shrink-0 pt-px text-brand">{String(i + 1).padStart(2, "0")}</span>
+              <p className="min-w-0 font-grotesk text-sm font-semibold leading-snug text-foreground">
                 {shot.title || `${projectTitle} — shot ${i + 1}`}
               </p>
             </div>

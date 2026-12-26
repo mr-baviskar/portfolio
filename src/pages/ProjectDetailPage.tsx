@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Images, Sparkles, Target, Wrench } from "lucide-react";
@@ -110,7 +111,7 @@ export function ProjectDetailPage() {
           }}
         />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-6 pb-20 pt-28">
+        <div className="relative z-10 mx-auto max-w-5xl px-6 pb-20 pt-16 md:pt-20">
           <Breadcrumbs
             items={[{ label: "home", href: "/" }, { label: "projects", href: "/projects" }, { label: project.title }]}
           />
@@ -279,34 +280,62 @@ export function ProjectDetailPage() {
             ) : null}
           </div>
 
-          {prevProject && nextProject ? (
-            <nav className="mt-12 grid gap-4 sm:grid-cols-2" aria-label="Project navigation">
-              <Link
-                to={`/projects/${prevProject.id}`}
-                className="surface card-hover group flex flex-col gap-1 p-5 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15"
-              >
-                <span className="mono-label inline-flex items-center gap-1.5 text-muted-foreground">
-                  <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-                  previous
-                </span>
-                <span className="font-grotesk text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-brand">
-                  {prevProject.title}
-                </span>
-              </Link>
-              <Link
-                to={`/projects/${nextProject.id}`}
-                className="surface card-hover group flex flex-col gap-1 p-5 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:items-end sm:text-right"
-              >
-                <span className="mono-label inline-flex items-center gap-1.5 text-muted-foreground">
-                  next
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-                <span className="font-grotesk text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-brand">
-                  {nextProject.title}
-                </span>
-              </Link>
-            </nav>
-          ) : null}
+          {/* Floating prev/next so the reader can jump between projects from
+              anywhere without scrolling to the foot of the page. Portalled to
+              <body> because the animated page ancestor would otherwise trap
+              `position: fixed`. Back-to-top lives bottom-left, so the compact
+              mobile pair sits bottom-right. */}
+          {prevProject && nextProject && typeof document !== "undefined"
+            ? createPortal(
+                <nav aria-label="Project navigation" className="pointer-events-none fixed inset-0 z-40">
+                  <Link
+                    to={`/projects/${prevProject.id}`}
+                    aria-label={`Previous project: ${prevProject.title}`}
+                    className="group pointer-events-auto absolute left-4 top-1/2 hidden -translate-y-1/2 items-center md:flex"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/80 text-foreground shadow-[0_10px_30px_-12px_hsl(var(--foreground)/0.4)] backdrop-blur transition-colors group-hover:border-brand group-hover:text-brand">
+                      <ArrowLeft className="h-5 w-5" />
+                    </span>
+                    <span className="pointer-events-none ml-2 max-w-0 overflow-hidden whitespace-nowrap rounded-full border border-transparent bg-card/90 py-2 text-sm font-semibold text-foreground opacity-0 backdrop-blur transition-all duration-300 group-hover:max-w-[14rem] group-hover:border-border group-hover:px-4 group-hover:opacity-100">
+                      {prevProject.title}
+                    </span>
+                  </Link>
+
+                  <Link
+                    to={`/projects/${nextProject.id}`}
+                    aria-label={`Next project: ${nextProject.title}`}
+                    className="group pointer-events-auto absolute right-4 top-1/2 hidden -translate-y-1/2 flex-row-reverse items-center md:flex"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/80 text-foreground shadow-[0_10px_30px_-12px_hsl(var(--foreground)/0.4)] backdrop-blur transition-colors group-hover:border-brand group-hover:text-brand">
+                      <ArrowRight className="h-5 w-5" />
+                    </span>
+                    <span className="pointer-events-none mr-2 max-w-0 overflow-hidden whitespace-nowrap rounded-full border border-transparent bg-card/90 py-2 text-sm font-semibold text-foreground opacity-0 backdrop-blur transition-all duration-300 group-hover:max-w-[14rem] group-hover:border-border group-hover:px-4 group-hover:opacity-100">
+                      {nextProject.title}
+                    </span>
+                  </Link>
+
+                  <div className="pointer-events-auto absolute bottom-5 right-4 flex gap-2 md:hidden">
+                    <Link
+                      to={`/projects/${prevProject.id}`}
+                      aria-label={`Previous project: ${prevProject.title}`}
+                      title={prevProject.title}
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-[0_10px_30px_-12px_hsl(var(--foreground)/0.4)] backdrop-blur transition-colors active:border-brand active:text-brand"
+                    >
+                      <ArrowLeft className="h-5 w-5" />
+                    </Link>
+                    <Link
+                      to={`/projects/${nextProject.id}`}
+                      aria-label={`Next project: ${nextProject.title}`}
+                      title={nextProject.title}
+                      className="bg-brand flex h-11 w-11 items-center justify-center rounded-full shadow-[0_10px_30px_-12px_hsl(var(--brand)/0.6)] transition-opacity active:opacity-90"
+                    >
+                      <ArrowRight className="h-5 w-5" />
+                    </Link>
+                  </div>
+                </nav>,
+                document.body,
+              )
+            : null}
 
           <div className="mt-12">
             <Link

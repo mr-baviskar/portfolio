@@ -22,7 +22,7 @@ export function SectionPage({ title, description, path, crumbs, children }: Sect
       {/* Visually-hidden h1 keeps the document outline valid — the section
           itself renders the visible heading. */}
       <h1 className="sr-only">{title}</h1>
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-6 pt-24">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-6 pt-14 md:pt-16">
         <Breadcrumbs items={crumbs} />
       </div>
       {children}

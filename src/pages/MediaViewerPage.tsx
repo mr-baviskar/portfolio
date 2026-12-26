@@ -290,7 +290,7 @@ export function MediaViewerPage() {
   return (
     <>
       <Seo title="Media | Yash Baviskar" description="An uploaded file." path={`/media/${id}`} />
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 pb-20 pt-14 sm:px-6 sm:pt-16 md:pt-20">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "media" }]} />
 
         <motion.header
