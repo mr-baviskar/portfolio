@@ -4,12 +4,11 @@ import { MapPin } from "lucide-react";
 import { useContent } from "@/content/ContentProvider";
 import { socialIcon, socialName, socialValue } from "@/components/ui/socialIcon";
 
-const EASE = [0.25, 0.1, 0, 1] as const;
-
 /**
  * Hero — big name with a live status dot, a two-line intro and a row of social
  * icons on the left, and a pointer-tilt portrait card on the right. Both
- * columns slide in (x:-60 / x:+60) with the reference easing. The tilt uses
+ * columns use the site-wide section reveal (rise + fade on view), so the hero
+ * plays the same animation as every other section on load/reload. The tilt uses
  * transform only and is disabled under prefers-reduced-motion.
  */
 export function Hero() {
@@ -43,11 +42,12 @@ export function Hero() {
           profile.avatar ? "max-w-[63rem] md:grid-cols-[1.15fr_0.85fr]" : "max-w-[42rem]"
         }`}
       >
-        {/* Left — copy, slides in from x:-60 */}
+        {/* Left — copy, uses the site-wide section reveal */}
         <motion.div
-          initial={{ x: -60, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.8, ease: EASE }}
+          initial={{ y: 40, opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7 }}
         >
           <h1 className="font-hand flex items-baseline justify-center whitespace-nowrap text-7xl font-bold leading-[1.08] text-foreground sm:text-8xl md:justify-start md:text-9xl">
             {lead ? <span className="whitespace-pre">{lead}</span> : null}
@@ -113,15 +113,16 @@ export function Hero() {
           </div>
         </motion.div>
 
-        {/* Right — pointer-tilt portrait card, slides in from x:60.
+        {/* Right — pointer-tilt portrait card, same reveal with a slight delay.
             On mobile it is placed first (above the copy); on md+ it returns to
             the right-hand column. Rendered only once the owner has uploaded an
             avatar, so no default or empty frame is ever shown. */}
         {profile.avatar ? (
         <motion.div
-          initial={{ x: 60, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
+          initial={{ y: 40, opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7, delay: 0.15 }}
           className="order-first flex w-full justify-center md:order-none md:justify-end"
         >
           <div
