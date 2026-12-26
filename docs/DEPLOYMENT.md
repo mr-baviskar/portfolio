@@ -181,16 +181,7 @@ If you serve only the static `dist/` (no API), add a history fallback so deep li
 
 ---
 
-## 6. PWA notes
-
-`public/manifest.webmanifest`, `public/sw.js` and `public/icons/*` are shipped with the build.
-The service worker is registered **only in production** and never caches `/api/` responses, so
-content changes are always fresh. `vercel.json` sends `Cache-Control: no-cache` for `/sw.js` so
-updates are detected; an "Update available" prompt lets visitors apply a new version.
-
----
-
-## 7. Rolling back
+## 6. Rolling back
 
 Vercel keeps every deployment — use **Deployments → … → Promote to Production** on a previous
 one. Database changes are additive and idempotent, so a code rollback does not require a schema

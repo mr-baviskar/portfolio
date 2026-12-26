@@ -14,7 +14,6 @@ import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
 import { ContourBackground } from "@/components/layout/ContourBackground";
 import { Navbar } from "@/components/layout/Navbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
-import { PwaManager } from "@/components/layout/PwaManager";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { GlowTracker } from "@/components/layout/GlowTracker";
@@ -185,7 +184,6 @@ export function App() {
         <ContentProvider>
           <BrowserRouter>
             <RouteClassManager />
-            <PwaManager />
             <Routes>
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<PublicLayout />} />

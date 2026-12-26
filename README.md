@@ -24,8 +24,6 @@ visitor's system preference.
   browser's bare file view.
 - **Command palette** — press **⌘ / Ctrl + K** to jump to any section, page or action.
 - **Fully responsive** — 320 px → ultra-wide, touch-friendly, adaptive typography.
-- **PWA** — installable, with an app manifest, icons, service worker, offline fallback and
-  an "update available" prompt.
 - **Accessible & SEO-ready** — semantic HTML, keyboard navigation, reduced-motion support,
   per-route title/description/canonical/OpenGraph, and a generated sitemap.
 
