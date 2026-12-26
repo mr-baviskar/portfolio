@@ -227,13 +227,16 @@ export function Navbar() {
     if (open) {
       document.body.style.overflow = "hidden";
       root.style.overflow = "hidden";
+      root.classList.add("nav-menu-open");
     } else {
       document.body.style.overflow = "";
       root.style.overflow = "";
+      root.classList.remove("nav-menu-open");
     }
     return () => {
       document.body.style.overflow = "";
       root.style.overflow = "";
+      root.classList.remove("nav-menu-open");
     };
   }, [open]);
 
@@ -306,6 +309,22 @@ export function Navbar() {
         style={topSurface ? ({ "--page-fade-color": topSurface } as CSSProperties) : undefined}
         aria-hidden
       />
+
+      {/* Full-screen frost behind the open mobile menu, so the page content
+          peeking around the floating panel is blurred too. Sits below the bar
+          (z-50) and above the page, and only exists on phones. */}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="fixed inset-0 z-[45] bg-background/40 backdrop-blur-2xl backdrop-saturate-150 md:hidden"
+            aria-hidden
+          />
+        ) : null}
+      </AnimatePresence>
 
       {/* Fixed wrapper */}
       <div

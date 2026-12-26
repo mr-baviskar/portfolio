@@ -621,6 +621,12 @@ html[data-justify="true"] .md-p {
   }
 }
 
+/* While the mobile menu is open it covers the screen, so the floating
+   back-to-top would otherwise sit on top of the menu's social row. */
+html.nav-menu-open .back-to-top {
+  display: none;
+}
+
 /* ==========================================================================
    Project detail — signature background animations. Each preset is a
    self-contained, low-contrast layer so the page copy stays readable. All of
