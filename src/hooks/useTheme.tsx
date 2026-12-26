@@ -7,7 +7,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
 
@@ -87,10 +86,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--theme-r", `${radius}px`);
 
     const transition = doc.startViewTransition(() => {
-      // Update the DOM synchronously so the "after" snapshot is the new theme
-      // before the browser captures it.
+      // Apply the DOM class synchronously so the "after" snapshot is the new
+      // theme before the browser captures it. React's state update can settle a
+      // beat later — the class is what drives the visuals — so this avoids
+      // blocking the main thread on a full synchronous commit (which is what
+      // made the switch feel delayed on heavy pages).
       applyThemeToDom(next);
-      flushSync(() => setThemeState(next));
+      setThemeState(next);
     });
 
     transition.finished

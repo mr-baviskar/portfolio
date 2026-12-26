@@ -543,7 +543,7 @@ html.lenis body {
 }
 ::view-transition-new(root) {
   z-index: 2;
-  animation: theme-circle-reveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: theme-circle-reveal 0.32s ease-out both;
 }
 @keyframes theme-circle-reveal {
   from {
