@@ -7,6 +7,7 @@ import { TechCarousel } from "@/components/sections/TechCarousel";
 import { Projects } from "@/components/sections/Projects";
 import { Certifications } from "@/components/sections/Certifications";
 import { Contact } from "@/components/sections/Contact";
+import { SectionRail } from "@/components/layout/SectionRail";
 import { useContent } from "@/content/ContentProvider";
 
 /**
@@ -31,6 +32,7 @@ export function Home() {
     <>
       <Seo path="/" />
       <div className="relative">
+        <SectionRail />
         {order
           .filter((s) => s.visible && SECTION_MAP[s.id])
           .map((s) => (

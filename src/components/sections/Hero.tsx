@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { MapPin } from "lucide-react";
 import { useContent } from "@/content/ContentProvider";
 import { socialIcon, socialName, socialValue } from "@/components/ui/socialIcon";
@@ -9,7 +15,8 @@ import { socialIcon, socialName, socialValue } from "@/components/ui/socialIcon"
  * icons on the left, and a pointer-tilt portrait card on the right. Both
  * columns use the site-wide section reveal (rise + fade on view), so the hero
  * plays the same animation as every other section on load/reload. The tilt uses
- * transform only and is disabled under prefers-reduced-motion.
+ * transform only and is disabled under prefers-reduced-motion. On scroll the
+ * whole stage drifts up and fades as the next section takes over.
  */
 export function Hero() {
   const { content } = useContent();
@@ -17,6 +24,17 @@ export function Hero() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Scroll-linked parallax: the stage eases up and fades out as it leaves the
+  // viewport, so the hero reads as the opening beat of the page story.
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const stageY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -64]);
+  const stageOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduceMotion ? 1 : 0.12]);
 
   // Reset/recover the fade state whenever the avatar source changes (the API
   // hydrates a different portrait than the bundled default). A cached image may
@@ -33,8 +51,10 @@ export function Hero() {
   const tail = words[words.length - 1];
 
   return (
-    <section
+    <motion.section
+      ref={sectionRef}
       id="hero"
+      style={{ y: stageY, opacity: stageOpacity }}
       className="relative flex min-h-[50vh] items-center justify-center pb-[80px] pt-[60px] md:pt-[135px]"
     >
       <div
@@ -177,6 +197,6 @@ export function Hero() {
         </motion.div>
         ) : null}
       </div>
-    </section>
+    </motion.section>
   );
 }

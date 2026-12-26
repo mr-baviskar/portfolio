@@ -4,6 +4,7 @@ import { ArrowRight, FolderOpen } from "lucide-react";
 import { useContent } from "@/content/ContentProvider";
 import { useTheme } from "@/hooks/useTheme";
 import { ScrollTilt3D } from "@/components/ui/ScrollTilt3D";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { DotGridSpotlight } from "@/components/ui/dot-grid-spotlight";
 import { cn } from "@/lib/utils";
 
@@ -41,11 +42,13 @@ function Cover({ imageSrc, title }: { imageSrc?: string; title: string }) {
 
 function ProjectCover({ imageSrc, title }: { imageSrc?: string; title: string }) {
   return (
-    <div className="emboss-raised overflow-hidden rounded-2xl border border-foreground/10 bg-card transition-all duration-300 hover:scale-[1.03]">
-      <div className="aspect-[16/10] overflow-hidden">
-        <Cover imageSrc={imageSrc} title={title} />
+    <TiltCard max={6} scale={1}>
+      <div className="emboss-raised overflow-hidden rounded-2xl border border-foreground/10 bg-card transition-all duration-300 hover:scale-[1.03]">
+        <div className="aspect-[16/10] overflow-hidden">
+          <Cover imageSrc={imageSrc} title={title} />
+        </div>
       </div>
-    </div>
+    </TiltCard>
   );
 }
 
@@ -73,7 +76,7 @@ export function Projects() {
             </h2>
             <Link
               to="/projects"
-              className="tap-target inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
+              className="tap-target press inline-flex items-center gap-2 text-base text-muted-foreground transition-colors hover:text-foreground"
             >
               View all
               <ArrowRight className="h-4 w-4" />

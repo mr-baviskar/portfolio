@@ -4,6 +4,7 @@ import type { PostContent } from "@/content/types";
 import { formatDate, readingMinutes } from "@/lib/blog";
 import { Tag } from "@/components/ui/Tag";
 import { InlineText } from "@/lib/markdown";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { cn } from "@/lib/utils";
 
 function Cover({ post, className }: { post: PostContent; className?: string }) {
@@ -33,13 +34,14 @@ function Cover({ post, className }: { post: PostContent; className?: string }) {
 
 export function PostCard({ post, className }: { post: PostContent; className?: string }) {
   return (
-    <Link
-      to={`/blogs/${post.id}`}
-      className={cn(
-        "group surface card-hover flex h-full flex-col overflow-hidden",
-        className,
-      )}
-    >
+    <TiltCard max={6}>
+      <Link
+        to={`/blogs/${post.id}`}
+        className={cn(
+          "group surface card-hover flex h-full flex-col overflow-hidden",
+          className,
+        )}
+      >
       <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-secondary">
         <Cover post={post} />
         {post.category ? (
@@ -70,6 +72,7 @@ export function PostCard({ post, className }: { post: PostContent; className?: s
           <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </div>
       </div>
-    </Link>
+      </Link>
+    </TiltCard>
   );
 }

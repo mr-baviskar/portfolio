@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useContent } from "@/content/ContentProvider";
 import { Prose } from "@/lib/markdown";
+import { Magnetic } from "@/components/ui/magnetic";
 import { socialIcon, socialName, socialValue } from "@/components/ui/socialIcon";
 
 /**
@@ -110,13 +111,15 @@ export function Contact() {
               required
             />
 
-            <button
-              type="submit"
-              disabled={sending}
-              className="rounded-xl bg-foreground px-6 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {sending ? "Sending..." : "Send message"}
-            </button>
+            <Magnetic>
+              <button
+                type="submit"
+                disabled={sending}
+                className="press rounded-xl bg-foreground px-6 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {sending ? "Sending..." : "Send message"}
+              </button>
+            </Magnetic>
             {done ? (
               <p className="mt-3 text-sm font-medium text-muted-foreground">
                 Message received — thank you.

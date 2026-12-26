@@ -305,6 +305,47 @@
     background: hsl(var(--foreground));
     color: hsl(var(--background));
   }
+
+  /* Pointer-tilt element (see TiltCard). Reads --rx/--ry written on move and
+     the optional --tilt-scale, easing back flat when the vars reset. */
+  .tilt-inner {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+  .tilt-inner:hover {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--tilt-scale, 1));
+  }
+
+  /* Magnetic CTA (see Magnetic) — snaps back when the inline transform clears. */
+  .magnetic {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  /* Tactile press feedback for buttons/links. */
+  .press {
+    transition: transform 0.12s ease;
+  }
+  .press:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-inner,
+  .tilt-inner:hover {
+    transform: none;
+    transition: none;
+  }
+  .magnetic {
+    transition: none;
+  }
+  .press,
+  .press:active {
+    transition: none;
+  }
 }
 
 /* ==========================================================================
