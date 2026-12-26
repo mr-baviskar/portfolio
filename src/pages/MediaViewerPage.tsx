@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Check,
@@ -20,6 +20,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Seo } from "@/components/Seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
@@ -41,7 +42,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
 
-const CARD_SHADOW = { boxShadow: "0 12px 48px hsl(var(--foreground) / 0.08)" };
+const CARD_SHADOW = { boxShadow: "0 18px 60px hsl(var(--foreground) / 0.09)" };
 const RESET_VIEW = { scale: 1, x: 50, y: 50, px: 0, py: 0 };
 
 /** Faint transparency checkerboard behind the image, media-viewer style. */
@@ -54,11 +55,18 @@ const CHECKER: CSSProperties = {
 };
 
 const TOOL_BTN =
-  "tap-target inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:px-2.5";
+  "tap-target inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/15 sm:px-3";
 const TOOL_BTN_PRIMARY =
-  "tap-target inline-flex items-center gap-1.5 rounded-lg bg-foreground px-2 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20 sm:px-2.5";
+  "tap-target inline-flex items-center gap-1.5 rounded-full bg-foreground px-2.5 py-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/20 sm:px-3";
 const ZOOM_BTN =
-  "tap-target inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 disabled:pointer-events-none disabled:opacity-30";
+  "tap-target inline-flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 disabled:pointer-events-none disabled:opacity-30";
+
+const KIND_LABEL: Record<Kind, string> = { image: "image", pdf: "document", other: "file" };
+const KIND_ICON: Record<Kind, typeof ImageIcon> = {
+  image: ImageIcon,
+  pdf: FileText,
+  other: FileText,
+};
 
 /** Compact round control in the viewer's bottom bar. */
 function ZoomButton({
@@ -83,6 +91,32 @@ function ZoomButton({
     >
       {children}
     </button>
+  );
+}
+
+/** Shared rounded surface for every state, so the card language matches the site. */
+function ViewerShell({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("surface overflow-hidden", className)} style={CARD_SHADOW}>
+      {children}
+    </div>
+  );
+}
+
+/** Small pill that states what the file is — matches the site's tag chips. */
+function KindBadge({ kind }: { kind: Kind }) {
+  const Icon = KIND_ICON[kind];
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
+      <Icon className="h-3 w-3 text-brand" aria-hidden />
+      {KIND_LABEL[kind]}
+    </span>
   );
 }
 
@@ -245,11 +279,20 @@ export function MediaViewerPage() {
   };
 
   const fallback = (
-    <div className="flex flex-col items-center justify-center gap-4 p-10 text-center sm:p-12">
-      <FileText className="h-8 w-8 text-muted-foreground" aria-hidden />
-      <p className="text-sm text-muted-foreground">
-        {missing ? "This file no longer exists." : "This file can't be previewed inline."}
-      </p>
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-12 text-center sm:py-16">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground">
+        <FileText className="h-5 w-5" aria-hidden />
+      </span>
+      <div>
+        <p className="font-grotesk text-base font-bold text-foreground">
+          {missing ? "This file no longer exists" : "Can't preview this file"}
+        </p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          {missing
+            ? "It may have been removed, or the link is wrong."
+            : "This file type can't be shown inline — open it in a new tab instead."}
+        </p>
+      </div>
       {!missing ? (
         <a
           href={src}
@@ -259,19 +302,28 @@ export function MediaViewerPage() {
         >
           open file
         </a>
-      ) : null}
+      ) : (
+        <Link
+          to="/"
+          className="rounded-full border border-border px-5 py-2 font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:border-brand hover:text-brand"
+        >
+          back home
+        </Link>
+      )}
     </div>
   );
 
   // Toolbar shared by every kind: filename on the left, actions on the right.
   const toolbar = (
-    <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/60 px-2.5 py-1.5 sm:px-3">
+    <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/60 px-2.5 py-2 sm:px-3">
       <div className="flex min-w-0 items-center gap-2">
-        {kind === "image" ? (
-          <ImageIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        ) : (
-          <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        )}
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-muted-foreground">
+          {kind === "image" ? (
+            <ImageIcon className="h-3.5 w-3.5" aria-hidden />
+          ) : (
+            <FileText className="h-3.5 w-3.5" aria-hidden />
+          )}
+        </span>
         <span className="truncate font-mono text-[0.72rem] text-muted-foreground">{filename}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
@@ -290,20 +342,29 @@ export function MediaViewerPage() {
   return (
     <>
       <Seo title="Media | Yash Baviskar" description="An uploaded file." path={`/media/${id}`} />
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 pb-20 pt-14 sm:px-6 sm:pt-16 md:pt-20">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-24 pt-14 sm:px-6 sm:pt-16 md:pt-20">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "media" }]} />
 
         <motion.header
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: EASE }}
-          className="mt-6 min-w-0 pb-6"
+          className="mt-6 pb-6 sm:mt-8"
         >
           <p className="mono-label text-brand">uploaded media</p>
-          <h1 className="mt-2 font-grotesk text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Media viewer
-          </h1>
-          <p className="mt-2 truncate font-mono text-xs text-muted-foreground">id {id}</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <h1 className="font-grotesk text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+              Media viewer
+            </h1>
+            {kind ? <KindBadge kind={kind} /> : null}
+          </div>
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
+            <span className="truncate">{filename}</span>
+            <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden />
+            <span className="truncate opacity-70" title={id}>
+              id {id}
+            </span>
+          </p>
         </motion.header>
 
         <motion.div
@@ -313,25 +374,19 @@ export function MediaViewerPage() {
           className="flex flex-1 items-center justify-center"
         >
           {missing ? (
-            <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card" style={CARD_SHADOW}>
-              {fallback}
-            </div>
+            <ViewerShell className="w-full max-w-md">{fallback}</ViewerShell>
           ) : kind === null ? (
-            <div
-              className="w-[min(100%,24rem)] overflow-hidden rounded-2xl border border-border bg-card"
-              style={CARD_SHADOW}
-            >
+            <ViewerShell className="w-full sm:w-[22rem]">
               <div className="flex h-56 items-center justify-center sm:h-64">
-                <span className="mono-label animate-pulse text-muted-foreground">loading preview…</span>
+                <span className="mono-label animate-pulse text-muted-foreground">
+                  loading preview…
+                </span>
               </div>
-            </div>
+            </ViewerShell>
           ) : kind === "image" ? (
-            // The card shrink-wraps the image; the toolbar and bottom bar span
-            // exactly that width, so there is never a big empty frame.
-            <div
-              className="flex w-fit min-w-[min(100%,17rem)] max-w-full flex-col overflow-hidden rounded-2xl border border-border bg-card"
-              style={CARD_SHADOW}
-            >
+            // On mobile the card spans the width; from sm up it shrink-wraps
+            // the image so the toolbar and bottom bar hug it exactly.
+            <ViewerShell className="flex w-full flex-col sm:w-fit sm:min-w-[min(100%,22rem)]">
               {toolbar}
 
               <div
@@ -348,17 +403,18 @@ export function MediaViewerPage() {
                   alt="Uploaded media"
                   draggable={false}
                   onClick={onImageClick}
-                  className="block max-h-[56vh] w-auto max-w-full select-none rounded-md object-contain sm:max-h-[70vh]"
+                  className="block max-h-[54vh] w-auto max-w-full select-none rounded-md object-contain sm:max-h-[68vh]"
                   style={{
                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
                     transformOrigin: `${origin.x}% ${origin.y}%`,
-                    transition: dragging || reduce ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
+                    transition:
+                      dragging || reduce ? "none" : "transform 0.3s cubic-bezier(0.16,1,0.3,1)",
                     cursor: scale > MIN_SCALE ? (dragging ? "grabbing" : "grab") : "zoom-in",
                   }}
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-border bg-secondary/60 px-2.5 py-1.5 sm:px-3">
+              <div className="flex items-center justify-between gap-2 border-t border-border bg-secondary/60 px-2.5 py-1.5 sm:gap-3 sm:px-3">
                 <div className="flex items-center gap-0.5">
                   <ZoomButton
                     label="Zoom out"
@@ -382,28 +438,31 @@ export function MediaViewerPage() {
                     <Maximize2 className="h-3.5 w-3.5" />
                   </ZoomButton>
                 </div>
-                <span className="truncate font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                <span className="truncate font-mono text-[0.62rem] uppercase tracking-wider text-muted-foreground sm:hidden">
+                  {scale > MIN_SCALE ? "drag to pan" : "tap to zoom"}
+                </span>
+                <span className="hidden truncate font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground sm:inline">
                   {scale > MIN_SCALE ? "drag to pan · esc to reset" : "click to zoom"}
                 </span>
               </div>
-            </div>
+            </ViewerShell>
           ) : kind === "pdf" ? (
-            <div className="w-full overflow-hidden rounded-2xl border border-border bg-card" style={CARD_SHADOW}>
+            <ViewerShell className="w-full">
               {toolbar}
               <object
                 data={`${src}#toolbar=0&navpanes=0&scrollbar=0&statusbar=0`}
                 type="application/pdf"
-                className="block h-[74vh] w-full"
+                className="block h-[68vh] w-full sm:h-[78vh]"
                 aria-label="Document preview"
               >
                 {fallback}
               </object>
-            </div>
+            </ViewerShell>
           ) : (
-            <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card" style={CARD_SHADOW}>
+            <ViewerShell className="w-full max-w-md">
               {toolbar}
               {fallback}
-            </div>
+            </ViewerShell>
           )}
         </motion.div>
       </div>
