@@ -584,9 +584,9 @@ html[data-justify="true"] .md-p {
 }
 
 /* ==========================================================================
-   Soft top edge behind the floating navbar. Content dissolves as it reaches
-   the top of the viewport instead of clipping hard against the bar; it sits
-   below the nav (z-50) and above the page (z-10), and never intercepts input.
+   Phones only: a crisp fade where content meets the very top edge. Desktop
+   keeps no top overlay at all. The gradient carries the falloff, so the fill
+   can simply inherit each page's background colour. Never intercepts input.
    ========================================================================== */
 .nav-top-fade {
   position: fixed;
@@ -594,14 +594,31 @@ html[data-justify="true"] .md-p {
   left: 0;
   right: 0;
   z-index: 40;
-  height: 6rem;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    hsl(var(--background)) 0%,
-    hsl(var(--background) / 0.75) 45%,
-    transparent 100%
-  );
+  display: none;
+  background: var(--page-fade-color, hsl(var(--background)));
+}
+
+.nav-top-fade--dark {
+  --page-fade-color: #0d0d0d;
+}
+
+.nav-top-fade--light {
+  --page-fade-color: #fcfcfd;
+}
+
+@media (max-width: 767px) {
+  .nav-top-fade {
+    display: block;
+    height: calc(env(safe-area-inset-top, 0px) + 96px);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--page-fade-color, hsl(var(--background))) 96%, transparent) 0%,
+      color-mix(in srgb, var(--page-fade-color, hsl(var(--background))) 60%, transparent) 34%,
+      color-mix(in srgb, var(--page-fade-color, hsl(var(--background))) 22%, transparent) 72%,
+      transparent 100%
+    );
+  }
 }
 
 /* ==========================================================================

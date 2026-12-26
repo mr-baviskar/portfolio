@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { Command } from "lucide-react";
@@ -10,6 +10,64 @@ import { TextRoll } from "@/components/ui/TextRoll";
 import { socialIcon } from "@/components/ui/socialIcon";
 
 const EASE = [0.4, 0, 0.2, 1] as const;
+
+/* A surface we can safely paint behind the notch: fully opaque, and not one
+   of the layers that sit above the page (fade, nav, first-paint loader). */
+const isClearColor = (color: string) => {
+  if (!color || color === "transparent") return true;
+  const match = color.match(/^rgba?\((.*)\)$/);
+  if (!match) return false;
+  const parts = match[1].split(/[,\s/]+/).filter(Boolean);
+  return parts.length >= 4 && Number(parts[3]) < 0.98;
+};
+
+/* Safari only reliably accepts a hex theme-color, so normalise the sampled
+   rgb() value before handing it to the status-bar meta. */
+const toHexColor = (color: string) => {
+  const match = color.match(/^rgba?\((.*)\)$/);
+  if (!match) return color.startsWith("#") ? color : null;
+  const [r, g, b] = match[1]
+    .split(/[,\s/]+/)
+    .filter(Boolean)
+    .map(Number);
+  if (![r, g, b].every(Number.isFinite)) return null;
+  const hex = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${hex(r)}${hex(g)}${hex(b)}`;
+};
+
+/* Reads the colour actually painted behind the top edge, so the fade and the
+   phone's status bar can follow whatever page is on screen: the plain theme
+   background, the blogs paper, or a project's own palette. */
+const readTopSurface = (): string | null => {
+  if (typeof document === "undefined") return null;
+  try {
+    const stack = document.elementsFromPoint(Math.round(window.innerWidth / 2), 6);
+    for (const node of stack) {
+      if (!(node instanceof Element)) continue;
+      /* Never sample the layers we paint ourselves, or the page can get stuck
+         on the previous page's colour. */
+      if (
+        node === document.documentElement ||
+        node === document.body ||
+        node.closest(".nav-top-fade") ||
+        node.closest("[data-nav-chrome]") ||
+        node.closest("[data-app-loader]")
+      )
+        continue;
+      const bg = getComputedStyle(node).backgroundColor;
+      if (!isClearColor(bg)) return bg;
+    }
+    const token = getComputedStyle(document.documentElement)
+      .getPropertyValue("--background")
+      .trim();
+    return token ? `hsl(${token})` : null;
+  } catch {
+    return null;
+  }
+};
 
 /** Animated hamburger ⇄ close icon (single morphing path, transform only). */
 function MenuToggleIcon({ open, className }: { open: boolean; className?: string }) {
@@ -66,7 +124,7 @@ function SolarSwitch({ isDark }: { isDark: boolean }) {
   }, [isDark, moonScale, sunScale]);
 
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="block" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="block" aria-hidden>
       {SUN_PARTS.map((d, i) => (
         <motion.path
           key={i}
@@ -100,6 +158,59 @@ export function Navbar() {
   const { content } = useContent();
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+
+  /* Keep the fade and the notch/status-bar colour on the page's own surface. */
+  const [topSurface, setTopSurface] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    let frame = 0;
+    let themeSettle = 0;
+    const settleTimers: number[] = [];
+
+    const measure = () => {
+      const color = readTopSurface();
+      if (!color) return;
+      setTopSurface(color);
+      /* The canvas behind the notch/overscroll must match too, not only the
+         theme background — otherwise a page with its own palette shows the
+         wrong bar above it. Keep this on <html> only: writing it onto <body>
+         pollutes the next sample and makes the fade stick to the old page. */
+      document.documentElement.style.backgroundColor = color;
+      const hex = toHexColor(color);
+      if (hex) {
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", hex);
+      }
+    };
+
+    /* Measure before the first paint so the top edge never flashes the theme
+       colour on a page with its own palette. */
+    measure();
+    frame = window.requestAnimationFrame(measure);
+    settleTimers.push(window.setTimeout(measure, 650));
+    settleTimers.push(window.setTimeout(measure, 1100));
+    settleTimers.push(window.setTimeout(measure, 2600));
+    window.addEventListener("resize", measure);
+
+    /* The theme flips a class on <html>; re-read once the new background is
+       actually painted so the top edge never waits for a reload. */
+    const themeObserver = new MutationObserver(() => {
+      window.requestAnimationFrame(measure);
+      window.clearTimeout(themeSettle);
+      themeSettle = window.setTimeout(measure, 600);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(themeSettle);
+      settleTimers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("resize", measure);
+      themeObserver.disconnect();
+    };
+  }, [location.pathname, resolvedTheme]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -162,24 +273,57 @@ export function Navbar() {
     };
   }, [scrolled, isDark]);
 
+  // Expanding menu uses a slightly stronger frost so links stay crisp over it.
+  const mobileGlassStyle = useMemo(() => {
+    if (open) {
+      return {
+        backgroundColor: isDark ? "rgba(13, 13, 13, 0.94)" : "rgba(252, 252, 253, 0.95)",
+        backdropFilter: "blur(24px) saturate(140%)",
+        WebkitBackdropFilter: "blur(24px) saturate(140%)",
+        borderColor: scrolled
+          ? isDark
+            ? "rgba(255, 255, 255, 0.12)"
+            : "rgba(0, 0, 0, 0.08)"
+          : "transparent",
+        boxShadow: scrolled
+          ? isDark
+            ? "0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15)"
+            : "0 16px 40px rgba(0, 0, 0, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.8)"
+          : "none",
+      };
+    }
+    return glassStyle;
+  }, [open, scrolled, isDark, glassStyle]);
+
   const socials = content.profile.socials ?? [];
 
   return (
     <>
       {/* Soft top edge behind the floating bar: content dissolves as it reaches
-          the top of the viewport instead of clipping hard at the bar. */}
-      <div className="nav-top-fade" aria-hidden />
+          the top of the viewport instead of clipping at the bar. */}
+      <div
+        className={cn("nav-top-fade", isDark ? "nav-top-fade--dark" : "nav-top-fade--light")}
+        style={topSurface ? ({ "--page-fade-color": topSurface } as CSSProperties) : undefined}
+        aria-hidden
+      />
 
-      {/* Fixed wrapper — one stable geometry, so the bar never shifts, grows or
-          re-rounds as you scroll; only its frosted surface fades in behind it. */}
-      <div className="fixed inset-x-0 top-0 z-50 w-full px-4 pt-3 md:px-8">
+      {/* Fixed wrapper */}
+      <div
+        data-nav-chrome
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]",
+          scrolled ? "px-4 pt-3 md:px-8" : "px-0 pt-0",
+        )}
+      >
         {/* Desktop / tablet floating bar */}
         <nav
           aria-label="Primary"
           style={glassStyle}
           className={cn(
-            "mx-auto hidden h-16 w-full max-w-5xl items-center justify-between rounded-2xl border px-5 transition-colors duration-300 md:flex md:px-8",
-            scrolled ? "border-border" : "border-transparent",
+            "mx-auto hidden w-full max-w-5xl items-center justify-between transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] md:flex",
+            scrolled
+              ? "h-[52px] rounded-2xl border px-5"
+              : "h-16 rounded-none border border-transparent bg-transparent px-6 md:px-12",
           )}
         >
           <Link
@@ -197,7 +341,7 @@ export function Navbar() {
               onClick={openSearch}
               aria-label="Search (Command K)"
               title="Search (⌘K)"
-              className="tap-target inline-flex shrink-0 items-center justify-center p-0 leading-none text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center p-0 leading-none text-muted-foreground transition-colors hover:text-foreground"
             >
               <Command className="h-[14px] w-[14px] shrink-0" strokeWidth={2.5} />
             </button>
@@ -218,39 +362,44 @@ export function Navbar() {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            aria-pressed={isDark}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
-          >
-            <SolarSwitch isDark={isDark} />
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+              aria-pressed={isDark}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <SolarSwitch isDark={isDark} />
+            </button>
+          </div>
         </nav>
 
         {/* Mobile: one container that expands to fill the screen. */}
         <motion.div
-          style={
-            open
-              ? {
-                  backgroundColor: isDark
-                    ? "rgba(13, 13, 13, 0.72)"
-                    : "rgba(252, 252, 253, 0.72)",
-                  backdropFilter: "blur(26px) saturate(150%)",
-                  WebkitBackdropFilter: "blur(26px) saturate(150%)",
-                }
-              : glassStyle
-          }
-          animate={{ height: open ? "calc(100dvh - 24px)" : 56 }}
+          style={mobileGlassStyle}
+          animate={{
+            height: open ? (scrolled ? "calc(100dvh - 24px)" : "100dvh") : scrolled ? 48 : 56,
+          }}
           transition={{ duration: 0.5, ease: EASE }}
           className={cn(
-            "flex flex-col overflow-hidden rounded-2xl border transition-colors duration-300 md:hidden",
-            scrolled || open ? "border-border" : "border-transparent",
+            "flex flex-col overflow-hidden transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] md:hidden",
+            scrolled && open
+              ? "mx-auto max-w-[95%] rounded-2xl border"
+              : scrolled
+                ? "mx-auto max-w-[95%] rounded-2xl border"
+                : open
+                  ? "border border-transparent"
+                  : "border border-transparent bg-transparent",
           )}
         >
           {/* Header row — always visible */}
-          <div className="flex h-14 shrink-0 items-center justify-between px-5">
+          <div
+            className={cn(
+              "flex shrink-0 items-center justify-between",
+              scrolled ? "h-[48px] px-4" : "h-14 px-6",
+            )}
+          >
             <Link
               to="/"
               onClick={() => setOpen(false)}
@@ -266,7 +415,7 @@ export function Navbar() {
               onClick={() => setOpen((p) => !p)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="tap-target z-[60] flex items-center justify-center rounded-full text-foreground transition-colors"
+              className="z-[60] flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors"
             >
               <MenuToggleIcon open={open} />
             </button>
@@ -280,7 +429,7 @@ export function Navbar() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, delay: 0.15 }}
-                className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-6"
+                className="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-6 pt-6"
               >
                 {links.map((item, i) => (
                   <motion.div
@@ -344,7 +493,7 @@ export function Navbar() {
                     transition={{ delay: (links.length + 2) * 0.05 + 0.2, duration: 0.3, ease: EASE }}
                     className="mt-auto pb-6 pt-6"
                   >
-                    <div className="flex items-center justify-center gap-2 border-t border-border/50 pt-4">
+                    <div className="flex items-center justify-center gap-5 border-t border-border/50 pt-4">
                       {socials.slice(0, 6).map((social) => {
                         const Icon = socialIcon(social.href, social.label);
                         return (
@@ -354,7 +503,7 @@ export function Navbar() {
                             target={social.href.startsWith("mailto:") ? undefined : "_blank"}
                             rel="noopener noreferrer"
                             aria-label={social.label}
-                            className="tap-target inline-flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+                            className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
                           >
                             <Icon className="h-6 w-6" />
                           </a>
@@ -368,6 +517,9 @@ export function Navbar() {
           </AnimatePresence>
         </motion.div>
       </div>
+
+      {/* Spacer */}
+      <div className="h-16 md:h-16" />
     </>
   );
 }
