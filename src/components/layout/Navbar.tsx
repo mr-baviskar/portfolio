@@ -66,7 +66,7 @@ function SolarSwitch({ isDark }: { isDark: boolean }) {
   }, [isDark, moonScale, sunScale]);
 
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="block" aria-hidden>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="block" aria-hidden>
       {SUN_PARTS.map((d, i) => (
         <motion.path
           key={i}
@@ -170,22 +170,16 @@ export function Navbar() {
           the top of the viewport instead of clipping hard at the bar. */}
       <div className="nav-top-fade" aria-hidden />
 
-      {/* Fixed wrapper */}
-      <div
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]",
-          scrolled ? "px-4 pt-3 md:px-8" : "px-0 pt-0",
-        )}
-      >
+      {/* Fixed wrapper — one stable geometry, so the bar never shifts, grows or
+          re-rounds as you scroll; only its frosted surface fades in behind it. */}
+      <div className="fixed inset-x-0 top-0 z-50 w-full px-4 pt-3 md:px-8">
         {/* Desktop / tablet floating bar */}
         <nav
           aria-label="Primary"
           style={glassStyle}
           className={cn(
-            "mx-auto hidden w-full max-w-5xl items-center justify-between transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] md:flex",
-            scrolled
-              ? "h-[52px] rounded-2xl border px-5"
-              : "h-16 rounded-none border border-transparent px-6 md:px-12",
+            "mx-auto hidden h-16 w-full max-w-5xl items-center justify-between rounded-2xl border px-5 transition-colors duration-300 md:flex md:px-8",
+            scrolled ? "border-border" : "border-transparent",
           )}
         >
           <Link
@@ -229,7 +223,7 @@ export function Navbar() {
             onClick={() => setTheme(isDark ? "light" : "dark")}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             aria-pressed={isDark}
-            className="tap-target flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-brand hover:text-brand"
           >
             <SolarSwitch isDark={isDark} />
           </button>
@@ -248,20 +242,15 @@ export function Navbar() {
                 }
               : glassStyle
           }
-          animate={{ height: open ? (scrolled ? "calc(100dvh - 24px)" : "100dvh") : scrolled ? 48 : 56 }}
+          animate={{ height: open ? "calc(100dvh - 24px)" : 56 }}
           transition={{ duration: 0.5, ease: EASE }}
           className={cn(
-            "flex flex-col overflow-hidden transition-all duration-300 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] md:hidden",
-            scrolled ? "mx-auto max-w-[95%] rounded-2xl border" : "border border-transparent",
+            "flex flex-col overflow-hidden rounded-2xl border transition-colors duration-300 md:hidden",
+            scrolled || open ? "border-border" : "border-transparent",
           )}
         >
           {/* Header row — always visible */}
-          <div
-            className={cn(
-              "flex shrink-0 items-center justify-between",
-              scrolled ? "h-[48px] px-4" : "h-14 px-6",
-            )}
-          >
+          <div className="flex h-14 shrink-0 items-center justify-between px-5">
             <Link
               to="/"
               onClick={() => setOpen(false)}

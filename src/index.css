@@ -144,6 +144,9 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     background-color: hsl(var(--background));
+    /* Suppress the default grey/black tap flash that mobile browsers paint over
+       round icon buttons — it read as a stray dark circle on the menu toggle. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* The admin dashboard keeps the previous, roomier scale — it is a dense tool
@@ -184,10 +187,12 @@
     font-family: "Space Grotesk", Inter, sans-serif;
   }
 
+  /* Keyboard-only focus cue. Kept intentionally soft so it never reads as a
+     hard black ring, and it follows each control's own radius (icon buttons
+     stay circular instead of snapping to a rounded square). */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--foreground) / 0.45);
     outline-offset: 2px;
-    border-radius: 6px;
   }
 }
 
