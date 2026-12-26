@@ -1,10 +1,21 @@
 // Portfolio 2.0 service worker — offline fallback + static asset caching.
 // API responses are never cached; navigations fall back to /offline.html.
-const VERSION = "v1";
+// Bumped to v2: v1 cached the build-baked /portfolio-content.js, which made a
+// reload serve an old copy of the owner's data before the live API answered.
+const VERSION = "v2";
 const STATIC_CACHE = `yb-static-${VERSION}`;
 const RUNTIME_CACHE = `yb-runtime-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png"];
+
+/**
+ * The build-baked content payload must never be cached — the owner edits their
+ * portfolio live, and a cached copy would resurrect removed/updated data on the
+ * next load. It's always fetched fresh (the server sets no-cache on it).
+ */
+const isContentPayload = (pathname) =>
+  pathname === "/portfolio-content.js" || pathname.endsWith("/portfolio-content.js");
+
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -37,6 +48,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return; // never cache API
+  // Fetch the content payload straight from the network — no cache read/write.
+  if (isContentPayload(url.pathname)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));

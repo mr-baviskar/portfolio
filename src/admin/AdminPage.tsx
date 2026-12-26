@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Search,
   Sparkles,
+  Trash2,
   User,
   Wifi,
   WifiOff,
@@ -37,6 +38,7 @@ import { ExperienceEditor } from "@/admin/editors/ExperienceEditor";
 import { ProjectsEditor } from "@/admin/editors/ProjectsEditor";
 import { SkillsEditor } from "@/admin/editors/SkillsEditor";
 import { SettingsEditor } from "@/admin/editors/SettingsEditor";
+import { ManageContent } from "@/admin/ManageContent";
 import {
   CertificationsSection,
   ContactSection,
@@ -164,6 +166,13 @@ const GROUPS: NavGroup[] = [
   {
     group: "Site",
     items: [
+      {
+        id: "manage",
+        label: "Manage content",
+        blurb: "Delete projects, posts and more — from the database too",
+        icon: Trash2,
+        keys: [],
+      },
       {
         id: "settings",
         label: "Theme & Layout",
@@ -559,6 +568,8 @@ function SectionView({ tab, onGo }: { tab: string; onGo: (id: string) => void })
       return <MetaSection />;
     case "contact":
       return <ContactSection />;
+    case "manage":
+      return <ManageContent />;
     default:
       return <Overview onGo={onGo} />;
   }

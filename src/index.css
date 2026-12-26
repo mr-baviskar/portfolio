@@ -571,6 +571,27 @@ html[data-justify="true"] .md-p {
 }
 
 /* ==========================================================================
+   Soft top edge behind the floating navbar. Content dissolves as it reaches
+   the top of the viewport instead of clipping hard against the bar; it sits
+   below the nav (z-50) and above the page (z-10), and never intercepts input.
+   ========================================================================== */
+.nav-top-fade {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 6rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--background)) 0%,
+    hsl(var(--background) / 0.75) 45%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
    Project detail — signature background animations. Each preset is a
    self-contained, low-contrast layer so the page copy stays readable. All of
    them are inert under prefers-reduced-motion (see the block below).

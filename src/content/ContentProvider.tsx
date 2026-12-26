@@ -130,15 +130,18 @@ function hydrate(content: ContentMap): ContentMap {
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const { setTheme } = useTheme();
-  // The owner's saved content is the single source of truth. We seed with
-  // build-time content when present; otherwise start from the bundled defaults
-  // but keep them behind the boot splash until the API answers — so a visitor
-  // never sees placeholder content flash before the real content loads.
+  // The owner's saved content (Postgres) is the single source of truth. We still
+  // seed state with the build-time content so an unreachable API has something
+  // to fall back on, but the app stays behind the boot splash until the live
+  // content actually answers — otherwise a page reload would first paint an
+  // older, build-baked copy of the owner's data before the current row loads.
+  // Gating every page on the API guarantees the freshest data, never a flash of
+  // previously removed/updated content.
   const [content, setContent] = useState<ContentMap>(() =>
     hydrate({ ...defaultContent, ...(injectedContent ?? {}) } as ContentMap),
   );
-  const [ready, setReady] = useState(() => Boolean(injectedContent));
-  const [loading, setLoading] = useState(() => !injectedContent);
+  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   // The owner's default theme is applied at most once per page load, so a
