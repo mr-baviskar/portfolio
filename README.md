@@ -1,4 +1,4 @@
-# Yash Baviskar - Portfolio
+# Yash Baviskar
 
 An original personal portfolio for **Yash Baviskar** - *Aspiring DevOps Engineer*.
 
